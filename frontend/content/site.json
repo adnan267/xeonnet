@@ -998,202 +998,379 @@
  ],
  "PORTFOLIO": [
   {
-   "slug": "multi-vendor-marketplace",
-   "title": "Multi-vendor Marketplace",
-   "category": "E-commerce",
-   "sample": true,
-   "client": "",
-   "year": "",
-   "url": "",
-   "images": [],
-   "summary": "A marketplace where many vendors sell, with payments, order tracking and admin controls.",
-   "challenge": "The client needed one platform where independent vendors could list products, manage orders and get paid, without the owner handling every sale by hand.",
-   "solution": "We built a web marketplace with vendor dashboards, a customer storefront, a secure checkout and an admin panel to manage vendors, commissions and orders.",
+   "slug": "lnpak",
+   "title": "LN PAK — Visa, Travel & Study Abroad",
+   "category": "Web",
+   "client": "LN PAK LLC",
+   "year": 2026,
+   "url": "https://lnpak.com",
+   "domain": "lnpak.com",
+   "color": "#082d50",
+   "kind": "web",
+   "headline": "Your gateway to studying abroad",
+   "summary": "A full consultancy platform for visas, study abroad, scholarships, tours and Hajj & Umrah, with an admin panel and three languages.",
+   "challenge": "LN PAK needed one website that explains many services clearly — study and visit visas, work permits, university admissions, scholarships, tour packages and Hajj & Umrah — and lets the team update everything without a developer.",
+   "solution": "We built a custom React website with a Node.js API and MongoDB. Universities, scholarships, tours and FAQs are managed from an admin panel, and the public site runs in English, Russian and Chinese with multiple currencies.",
    "features": [
-    "Vendor registration and dashboards",
-    "Product catalogue with search and filters",
-    "Cart, checkout and payment gateway",
-    "Order tracking and notifications",
-    "Commission and payout management",
-    "Admin panel with reports"
+    "Study abroad, universities and scholarships",
+    "Tour packages with hotels and transport",
+    "Hajj, Umrah and visa services",
+    "English, Russian and Chinese versions",
+    "Multi-currency prices",
+    "Free consultation and enquiry forms",
+    "Full admin panel for all content"
    ],
    "results": [
-    "One platform for all vendors, orders and payouts",
-    "Less manual work for the owner",
-    "Ready to grow into native mobile apps"
+    "All services explained on one professional site",
+    "Team updates content without a developer",
+    "Reaches students in three languages"
    ],
    "tech": [
-    "Python",
-    "MySQL",
-    "Payments",
-    "REST API"
-   ]
+    "React",
+    "Node.js",
+    "MongoDB",
+    "Vercel"
+   ],
+   "images": [],
+   "sample": false
   },
   {
-   "slug": "corporate-business-website",
-   "title": "Corporate Business Website",
-   "category": "Web",
-   "sample": true,
-   "client": "",
-   "year": "",
-   "url": "",
-   "images": [],
-   "summary": "A fast, responsive company website with a content manager and lead capture forms.",
-   "challenge": "The business had no professional online presence and was losing enquiries to competitors with better websites.",
-   "solution": "We designed a modern responsive website with clear service pages, a portfolio, SEO foundations and contact forms that save every enquiry to an admin dashboard.",
+   "slug": "adee-foods",
+   "title": "Adee Foods — Online Grocery Store",
+   "category": "E-commerce",
+   "client": "Adee Foods",
+   "year": 2026,
+   "url": "https://adeefoods.com",
+   "domain": "adeefoods.com",
+   "color": "#ffb800",
+   "kind": "web",
+   "headline": "Your trusted online grocery store",
+   "summary": "An online grocery store with categories, cart, wishlist, order tracking and home delivery across Pakistan.",
+   "challenge": "Adee Foods wanted customers to order groceries — spices, dry fruits, oil, rice, flour and more — online with home delivery, and track their orders without calling the shop.",
+   "solution": "We built an e-commerce store with clear categories, product pages, cart and checkout, a wishlist, order tracking and help pages, plus offers, a blog and a newsletter.",
    "features": [
-    "Responsive design for phones and desktops",
-    "Service and portfolio pages",
-    "Contact and quote forms",
-    "Basic SEO and fast loading",
-    "Easy content updates"
+    "Category browsing and product search",
+    "Cart, checkout and wishlist",
+    "Order tracking for customers",
+    "Free delivery above a set order value",
+    "Offers, blog and newsletter",
+    "Shipping, returns and FAQ pages"
    ],
    "results": [
-    "A professional first impression",
-    "Every enquiry captured in one place",
-    "A solid base for SEO and marketing"
+    "Customers order any time from their phone",
+    "Fewer calls to ask about orders",
+    "A brand that looks trusted online"
+   ],
+   "tech": [
+    "E-commerce",
+    "Responsive",
+    "SEO",
+    "Cloud storage"
+   ],
+   "images": [],
+   "sample": false
+  },
+  {
+   "slug": "redtronix-automation",
+   "title": "Redtronix Automation — Industrial Automation",
+   "category": "Web",
+   "client": "Redtronix Automation",
+   "year": 2026,
+   "url": "https://redtronixautomation.com",
+   "domain": "redtronixautomation.com",
+   "color": "#2CAAE4",
+   "kind": "web",
+   "headline": "Industrial automation that keeps production moving",
+   "summary": "A corporate website for an industrial automation and repair company in Muscat, Oman, with a product catalogue and quote requests.",
+   "challenge": "Redtronix repairs drives, servo motors and electronics and programs PLC and SCADA systems. They needed a site that shows these services, their spare-parts catalogue and their offices, and turns visitors into quote requests.",
+   "solution": "We built a corporate website with service and industry pages, a product catalogue with “Add to quote”, a manufacturers list, gallery, team, careers and blog, plus maps for every office and WhatsApp chat.",
+   "features": [
+    "Services and industries pages",
+    "Product catalogue with quote basket",
+    "Get-a-quote form",
+    "Office locations on Google Maps",
+    "WhatsApp click-to-chat",
+    "Careers, gallery and blog"
+   ],
+   "results": [
+    "Clear picture of every service",
+    "Quote requests straight from the catalogue",
+    "Local SEO for Muscat, Oman"
    ],
    "tech": [
     "Responsive",
     "SEO",
-    "CMS",
-    "Flask"
-   ]
+    "Google Maps",
+    "WhatsApp"
+   ],
+   "images": [],
+   "sample": false
   },
   {
-   "slug": "delivery-shopping-app",
-   "title": "Delivery & Shopping App",
-   "category": "Mobile",
-   "sample": true,
-   "client": "",
-   "year": "",
-   "url": "",
-   "images": [],
-   "summary": "Android and iOS app with live orders, push notifications and secure checkout.",
-   "challenge": "Customers wanted to order from their phones, and the business wanted to reach them directly instead of relying on third-party apps.",
-   "solution": "We built native-feeling Android and iOS apps connected to a central API, with product browsing, ordering, order status updates and push notifications.",
+   "slug": "360-consultancy",
+   "title": "360 Consultancy — Visa Guidance Platform",
+   "category": "Web",
+   "client": "360 Consultancy",
+   "year": 2026,
+   "url": "https://360consultancy.pk",
+   "domain": "360consultancy.pk",
+   "color": "#0a1f44",
+   "kind": "web",
+   "headline": "Visa guidance, honestly explained",
+   "summary": "A visa guidance platform with a visa-options wizard, document checklists, scholarship finder, tour packages, online booking and a client portal.",
+   "challenge": "People planning to travel, study or work abroad get confusing and often misleading advice. 360 Consultancy wanted to give honest, clear guidance with fixed, transparent fees.",
+   "solution": "We built a Next.js platform with a step-by-step visa-options wizard, country guides, e-visa and visa-free lists, a scholarship finder, Umrah and Hajj packages, a fixed-price page, online booking and a client portal.",
    "features": [
-    "Android and iOS apps",
-    "Product browsing and search",
-    "Secure checkout",
-    "Live order status",
-    "Push notifications",
-    "Admin and vendor dashboards"
+    "Visa-options wizard",
+    "Document checklist and review",
+    "Country guides and e-visa lists",
+    "Study abroad and scholarship finder",
+    "Umrah, Hajj and ziyarat packages",
+    "Online booking and client portal",
+    "Transparent pricing page"
    ],
    "results": [
-    "Direct customer channel on every phone",
-    "Faster ordering",
-    "One backend for web and apps"
+    "Clients understand their options before paying",
+    "Bookings and documents handled online",
+    "Strong SEO across country guides"
+   ],
+   "tech": [
+    "Next.js",
+    "React",
+    "Vercel",
+    "SEO"
+   ],
+   "images": [],
+   "sample": false
+  },
+  {
+   "slug": "zha-riders",
+   "title": "ZHA Riders — Makkah Taxi & Transfers",
+   "category": "Web",
+   "client": "ZHA Riders",
+   "year": 2026,
+   "url": "https://zhariders.com",
+   "domain": "zhariders.com",
+   "color": "#0b0b0d",
+   "kind": "web",
+   "headline": "Private taxi and transfers in Makkah, Madinah, Jeddah and Taif",
+   "summary": "A booking website for private taxis, airport pickups, Umrah transfers and Ziyarat tours, in English, Urdu and Arabic, with an admin backend.",
+   "challenge": "Pilgrims need a reliable ride from Jeddah airport, between Makkah and Madinah and for Ziyarat — and want a price before they travel.",
+   "solution": "We built a fast, animated booking site with routes and rates, a fleet page and a quick-quote form that sends the request on WhatsApp, plus an admin backend and email alerts for every booking.",
+   "features": [
+    "Quick quote by WhatsApp",
+    "Routes and rates",
+    "Fleet for up to 12 passengers",
+    "Ziyarat tour packages",
+    "English, Urdu and Arabic",
+    "Admin backend with booking emails"
+   ],
+   "results": [
+    "Pilgrims book before they land",
+    "Every booking reaches the owner instantly",
+    "Works well on any phone"
+   ],
+   "tech": [
+    "Responsive",
+    "WhatsApp",
+    "Vercel",
+    "Multilingual"
+   ],
+   "images": [],
+   "sample": false
+  },
+  {
+   "slug": "hyxc-interiors",
+   "title": "HYXC Interiors — Interior Design & Fit-out",
+   "category": "Web",
+   "client": "HYXC Interiors",
+   "year": 2026,
+   "url": "https://hyxc.ae",
+   "domain": "hyxc.ae",
+   "color": "#1f3f9e",
+   "kind": "web",
+   "headline": "Interior design, renovation and fit-out in Ajman, UAE",
+   "summary": "A website with an admin dashboard for an interior design, renovation and fit-out company in Ajman, UAE.",
+   "challenge": "HYXC Interiors needed a premium website that shows their interior design, renovation and fit-out work and brings in enquiries from clients across the UAE.",
+   "solution": "We built a MERN website in their royal blue and gold brand, with an admin dashboard to manage the content and Cloudinary for fast photos and videos, hosted on Vercel.",
+   "features": [
+    "Services: interior design, renovation, fit-out",
+    "Project photos and videos",
+    "Enquiry and contact forms",
+    "Admin dashboard for content",
+    "Royal blue and gold brand design",
+    "Mobile responsive"
+   ],
+   "results": [
+    "A premium online showroom for their work",
+    "Team updates projects without a developer"
+   ],
+   "tech": [
+    "MongoDB",
+    "Express",
+    "React",
+    "Node.js",
+    "Cloudinary",
+    "Vercel"
+   ],
+   "images": [],
+   "sample": false
+  },
+  {
+   "slug": "scorpion-chemical",
+   "title": "Scorpion Chemical — Medical & Chemical Supply App",
+   "category": "Mobile",
+   "client": "Scorpion Chemical",
+   "year": 2026,
+   "url": "",
+   "domain": "Android app + web panel",
+   "color": "#0f766e",
+   "kind": "app",
+   "headline": "Orders, stock, payments and recovery for a supply business",
+   "summary": "An Android app and web panel for a medical and chemical supply business: order takers, medical stores and distributors, with stock, ledgers, payments and reminders.",
+   "challenge": "The business sells its own medical and chemical products to medical stores, clinics, hospitals, wholesalers and distributors. Orders, customer rates, payments and dues were hard to track in the field.",
+   "solution": "We built an Android app with a matching web panel on Supabase. The admin sees everything, order takers book orders in the field, medical stores place their own orders and see their payments, and distributors get their own ledger.",
+   "features": [
+    "Admin, order taker, medical store and distributor logins",
+    "Products and stock",
+    "Per-customer rates and discounts",
+    "Payments with proof photos",
+    "Customer and distributor ledgers",
+    "Due-date reminders and in-app notifications",
+    "Order takers' live location on a map",
+    "Customer types: distributor, wholesaler, retailer, clinic, hospital"
+   ],
+   "results": [
+    "Every order and payment recorded on the spot",
+    "Dues followed up automatically",
+    "Owner sees the whole business from the web panel"
    ],
    "tech": [
     "Android",
-    "iOS",
-    "REST API",
-    "Push"
-   ]
+    "Supabase",
+    "Web panel",
+    "Vercel"
+   ],
+   "images": [],
+   "sample": false
   },
   {
-   "slug": "pos-inventory-system",
-   "title": "POS & Inventory System",
+   "slug": "rent-a-car-manager",
+   "title": "Rent a Car Manager — Car Rental App",
+   "category": "Mobile",
+   "client": "Rent-a-car businesses",
+   "year": 2026,
+   "url": "",
+   "domain": "Android app",
+   "color": "#1e293b",
+   "kind": "app",
+   "headline": "Bookings, cars and payments for rent-a-car businesses",
+   "summary": "A multi-company Android app for rent-a-car businesses: bookings, cars, customers and payments, working offline with online backup.",
+   "challenge": "Rent-a-car businesses keep bookings, customer CNICs, car condition videos and payments on paper and WhatsApp, so records get lost and disputes are hard to settle.",
+   "solution": "We built one app that Xeon Net gives to many rent-a-car companies, each with its own name, logo, logins and data. It works offline with a PIN after the first login, backs up bookings and payments online, and keeps CNIC photos and car videos only on the phone.",
+   "features": [
+    "Multi-company, each with own branding",
+    "Bookings, cars and customers",
+    "Payments and balances",
+    "CNIC photos and car condition videos",
+    "Works offline with PIN login",
+    "Online backup and restore"
+   ],
+   "results": [
+    "All bookings and payments in one place",
+    "Proof of car condition for every rental",
+    "Works even without internet"
+   ],
+   "tech": [
+    "Android",
+    "Supabase",
+    "Offline-first"
+   ],
+   "images": [],
+   "sample": false
+  },
+  {
+   "slug": "smokify-pos",
+   "title": "Smokify POS — Point of Sale & Accounts",
    "category": "Software",
-   "sample": true,
-   "client": "",
-   "year": "",
+   "client": "Smokify",
+   "year": 2026,
    "url": "",
-   "images": [],
-   "summary": "Point of sale with stock control, invoicing and branch-wise reports.",
-   "challenge": "Stock and sales were tracked on paper and spreadsheets, causing mistakes, stock-outs and slow month-end reporting.",
-   "solution": "We delivered a point-of-sale and inventory system with barcode-ready billing, stock alerts, purchase tracking and reports for every branch.",
+   "domain": "Windows POS software",
+   "color": "#6d28d9",
+   "kind": "app",
+   "headline": "Fast billing, stock and accounts for retail shops",
+   "summary": "Desktop POS and accounts software with barcode scanning, receipt printing, multi-computer LAN and staff roles — built for Smokify and offered to other shops.",
+   "challenge": "Smokify sells vape pods, juices, imported cigarettes, snacks and party items. They needed fast counter billing, accurate stock and accounts across more than one computer, even when the internet is down.",
+   "solution": "We built a desktop POS where the main PC acts as the shop's server over LAN, so sales keep working offline. Only logins and licences are online, and an admin panel controls each shop's subscription, name and logo.",
    "features": [
-    "Fast billing and invoicing",
-    "Stock tracking and low-stock alerts",
-    "Purchase and supplier records",
-    "Multi-branch support",
-    "Daily and monthly reports",
-    "User roles and permissions"
+    "Barcode scanner and receipt printer",
+    "Sales, stock and accounts",
+    "Several computers on one LAN",
+    "Staff roles and logins",
+    "Works offline, with backups",
+    "Licence and subscription from admin panel",
+    "White-label: each shop's name and logo"
    ],
    "results": [
-    "Accurate, real-time stock",
-    "Reports in seconds instead of days",
-    "Fewer billing errors"
+    "Quick billing at the counter",
+    "Stock and accounts always match",
+    "No sales lost when the internet goes down"
    ],
    "tech": [
-    "POS",
-    "Reports",
-    "Cloud",
-    "Database"
-   ]
+    "Desktop",
+    "LAN",
+    "Supabase",
+    "Barcode"
+   ],
+   "images": [],
+   "sample": false
   },
   {
-   "slug": "brand-social-campaign",
-   "title": "Brand & Social Campaign",
-   "category": "Marketing",
-   "sample": true,
-   "client": "",
-   "year": "",
+   "slug": "distribution-manager",
+   "title": "Distribution Manager — Inventory & Billing Software",
+   "category": "Software",
+   "client": "H A Brothers",
+   "year": 2026,
    "url": "",
-   "images": [],
-   "summary": "Brand identity, social media content and ad campaigns that grow reach.",
-   "challenge": "The brand was invisible online and had no consistent look, voice or content plan.",
-   "solution": "We created a brand identity, a monthly content calendar, designed posts and reels, and ran targeted ad campaigns with regular performance reports.",
+   "domain": "Windows desktop app",
+   "color": "#c8102e",
+   "kind": "app",
+   "headline": "Stock, invoices, ledgers and recovery in one place",
+   "summary": "Offline Windows software for distributors: stock, invoices, customer and supplier ledgers, cheques, returns, credit limits and WhatsApp/PDF sharing.",
+   "challenge": "H A Brothers distributes brands such as Camelion and Westinghouse. Stock, bills and customer balances were tracked by hand, so recovery was slow and mistakes were common.",
+   "solution": "We built a single-file Windows app that works without internet. It handles stock, invoices, payments that reduce customer balances, supplier purchases, returns, cheques and aging reports, and exports everything to Excel. A serial-key licence protects the software.",
    "features": [
-    "Logo and brand guidelines",
-    "Monthly content calendar",
-    "Post, story and reel design",
-    "Google and Meta ad campaigns",
-    "Monthly performance reports"
+    "Products and stock",
+    "Invoices, receipts and statements with logo",
+    "Customer and supplier ledgers",
+    "Returns and credit notes",
+    "Credit limits and aging report",
+    "Cheque tracking (clear / bounce)",
+    "PDF and WhatsApp sharing",
+    "Excel / CSV export and daily backup",
+    "Serial-key licensing"
    ],
    "results": [
-    "A consistent, recognisable brand",
-    "Regular, planned content",
-    "Measurable ad performance"
+    "Every customer balance always up to date",
+    "Faster recovery with aging reports",
+    "Works offline, no monthly fee"
    ],
    "tech": [
-    "Branding",
-    "Ads",
-    "Social",
-    "SEO"
-   ]
-  },
-  {
-   "slug": "office-network-cctv",
-   "title": "Office Network & CCTV",
-   "category": "Networking",
-   "sample": true,
-   "client": "",
-   "year": "",
-   "url": "",
+    "Go",
+    "Windows",
+    "Offline",
+    "Excel export"
+   ],
    "images": [],
-   "summary": "Structured cabling, Wi-Fi, firewall and CCTV for a multi-floor office.",
-   "challenge": "The office had unreliable Wi-Fi, loose cabling and no surveillance, making work slow and the premises hard to secure.",
-   "solution": "We designed and installed structured cabling, managed Wi-Fi on every floor, a firewall for protection and a CCTV system with remote viewing.",
-   "features": [
-    "Structured cabling and racks",
-    "Wi-Fi coverage on every floor",
-    "Firewall and access control",
-    "CCTV with remote viewing",
-    "Documentation and handover"
-   ],
-   "results": [
-    "Stable, fast network",
-    "Secure premises",
-    "Easy to maintain and expand"
-   ],
-   "tech": [
-    "Networking",
-    "CCTV",
-    "Security",
-    "Wi-Fi"
-   ]
+   "sample": false
   }
  ],
  "PORTFOLIO_CATEGORIES": [
   "Web",
   "E-commerce",
-  "Mobile",
   "Software",
-  "Marketing",
-  "Networking"
+  "Mobile"
  ],
  "STATS_EXTRA": [
   [

@@ -1,0 +1,66 @@
+# Builds the Xeon Net Admin Flutter app (admin_app/) into an Android APK.
+# Latest APK: https://github.com/<owner>/<repo>/releases/tag/admin-app  (also under the run's Artifacts).
+name: Admin app (Flutter) APK
+
+on:
+  push:
+    branches: [v2, "claude/**"]
+    paths: ["admin_app/**", ".github/workflows/admin-app-apk.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: admin_app
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Create the Android / iOS project files
+        run: flutter create --org site.xeonnet --project-name xeonnet_admin --platforms android,ios .
+
+      - name: App name, internet permission, links
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="xeonnet_admin"/android:label="Xeon Net Admin"/' "$M"
+          grep -q 'android.permission.INTERNET' "$M" || sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' "$M"
+          grep -q '<queries>' "$M" && sed -i 's#<queries>#<queries>\n        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>\n        <intent><action android:name="android.intent.action.DIAL"/><data android:scheme="tel"/></intent>\n        <intent><action android:name="android.intent.action.SENDTO"/><data android:scheme="mailto"/></intent>#' "$M" || true
+          P=ios/Runner/Info.plist
+          /usr/bin/sed -i 's#<string>Xeonnet Admin</string>#<string>Xeon Net Admin</string>#' "$P" || true
+          cat "$M"
+
+      - run: flutter pub get
+      - name: App icon
+        run: dart run flutter_launcher_icons
+      - name: Check the code
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter test
+      - name: Build APK
+        run: flutter build apk --release --dart-define=API_BASE=https://xeonnet.site
+      - uses: actions/upload-artifact@v5
+        with:
+          name: xeonnet-admin-apk
+          path: admin_app/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
+      - name: Publish the APK on the "admin-app" release page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk XeonNet-Admin.apk
+          gh release view admin-app >/dev/null 2>&1 || gh release create admin-app --target "$GITHUB_SHA" --prerelease \
+            --title "Xeon Net Admin app (Android)" \
+            --notes "Latest Android APK of the Xeon Net Admin staff app. Download XeonNet-Admin.apk on your phone and install it. Rebuilt automatically when admin_app/ changes."
+          gh release upload admin-app XeonNet-Admin.apk --clobber

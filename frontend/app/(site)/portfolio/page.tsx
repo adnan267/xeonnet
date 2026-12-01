@@ -1,28 +1,28 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { CtaBand, PageHero, Photo } from "@/components/bits";
-import { catPhoto, portfolio } from "@/lib/content";
+import { CtaBand, PageHero } from "@/components/bits";
+import { PortfolioGrid } from "@/components/PortfolioGrid";
+import { portfolio, portfolioCategories, years } from "@/lib/content";
 
-export const metadata: Metadata = { title: "Portfolio", description: "Websites, apps, e-commerce and software built by Xeon Net." };
+export const metadata: Metadata = {
+  title: "Portfolio — Websites, E-commerce & Software",
+  description: "Real projects by Xeon Net: LN PAK, Adee Foods, Redtronix Automation, 360 Consultancy, ZHA Riders, HYXC Interiors, mobile apps and business software.",
+  alternates: { canonical: "/portfolio" },
+};
 
 export default function Portfolio() {
+  const live = portfolio.filter((p) => p.url).length;
   return (
     <>
-      <PageHero eyebrow="Portfolio" title={<>Work we&apos;re <span className="accent">proud of</span></>} lead="A selection of the websites, apps and systems we have designed and built." />
-      <section className="section">
-        <div className="wrap grid" style={{ ["--min" as string]: "340px", ["--gap" as string]: "32px" }}>
-          {portfolio.map((p) => (
-            <Link key={p.slug} href={`/portfolio/${p.slug}`} className="card reveal" style={{ overflow: "hidden", display: "flex", flexDirection: "column" }}>
-              {p.images?.[0] ? <div className="photo" style={{ height: 240, borderRadius: 0 }}><img src={p.images[0]} alt="" /></div> : <Photo k={catPhoto(p.category)} alt="" h={240} w={800} style={{ borderRadius: 0 }} />}
-              <div className="stack" style={{ padding: 24, ["--gap" as string]: "10px" }}>
-                <div className="row between"><span className="eyebrow" style={{ fontSize: 12 }}>{p.category}</span>{p.sample && <span className="pill">Sample</span>}</div>
-                <h3 style={{ fontSize: 21 }}>{p.title}</h3>
-                <p className="muted small">{p.summary}</p>
-                <span className="accent" style={{ fontWeight: 700, fontSize: 14 }}>Case study →</span>
-              </div>
-            </Link>
-          ))}
+      <PageHero eyebrow="Portfolio" title={<>Work we&apos;re <span className="accent">proud of</span></>} lead="Websites, online stores and business software we have designed, built and launched for clients in Pakistan, Oman, Saudi Arabia and the UAE.">
+        <div className="pf-stats">
+          <div><b>{portfolio.length}+</b><span>Projects delivered</span></div>
+          <div><b>{live}</b><span>Live websites</span></div>
+          <div><b>{portfolio.filter((p) => p.kind === "app").length}</b><span>Apps &amp; software</span></div>
+          <div><b>{years}+</b><span>Years in IT</span></div>
         </div>
+      </PageHero>
+      <section className="section">
+        <div className="wrap"><PortfolioGrid projects={portfolio} categories={portfolioCategories} /></div>
       </section>
       <CtaBand title="Your project could be next." />
     </>

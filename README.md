@@ -6,6 +6,7 @@ Two parts in one repository:
 |---|---|---|---|
 | `frontend/` | Public website (dark / light), client portal, staff panel | Next.js 15 + React 19 + TypeScript | `xeonnet` → **xeonnet.site** |
 | `backend/` | API, database, emails, SMS, reminders | Django 5 + Django REST Framework + PostgreSQL | `xeonnet-api` → **api.xeonnet.site** |
+| `admin_app/` | Staff / admin mobile app (Android + iOS) | Flutter | APK built by GitHub Actions — see `admin_app/README.md` |
 
 The browser only talks to `xeonnet.site`; Next.js forwards `/api/*` to Django, so logins work on one domain.
 

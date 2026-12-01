@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import Icon from "@/components/Icon";
 import { CeoQuote, Checks, CtaBand, Photo } from "@/components/bits";
-import { allServices, brands, catPhoto, company, faqs, portfolio, processSteps, tech, tiers, whyUs, years } from "@/lib/content";
+import { ProjectCard } from "@/components/PortfolioGrid";
+import { allServices, brands, company, faqs, portfolio, processSteps, tech, tiers, whyUs, years } from "@/lib/content";
 
 const featured = ["web-development", "mobile-apps", "ecommerce", "cloud-devops", "cyber-security", "digital-marketing"];
 
@@ -101,15 +102,7 @@ export default function Home() {
         <div className="wrap">
           <div className="sec-head center reveal"><span className="eyebrow">Portfolio</span><h2>Featured work</h2></div>
           <div className="grid" style={{ ["--min" as string]: "330px" }}>
-            {portfolio.slice(0, 3).map((p) => (
-              <Link key={p.slug} href={`/portfolio/${p.slug}`} className="stack reveal" style={{ ["--gap" as string]: "16px" }}>
-                <Photo k={catPhoto(p.category)} alt="" h={260} w={800} />
-                <div className="row between" style={{ alignItems: "baseline" }}>
-                  <h3 style={{ fontSize: 20 }}>{p.title}</h3>
-                  <span className="muted small" style={{ fontWeight: 700 }}>{p.category}</span>
-                </div>
-              </Link>
-            ))}
+            {portfolio.slice(0, 3).map((p) => <div key={p.slug} className="reveal"><ProjectCard p={p} /></div>)}
           </div>
           <p className="center reveal" style={{ marginTop: 40 }}><Link href="/portfolio" className="btn btn-ghost">View full portfolio</Link></p>
         </div>
