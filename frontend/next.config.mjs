@@ -22,7 +22,15 @@ const nextConfig = {
     return [{ source: "/(.*)", headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-    ] }];
+    ] }, {
+      // Software installers (e.g. the Microsoft Store package URL). A versioned file never changes, so cache it for a year.
+      source: "/downloads/:path*.exe",
+      headers: [
+        { key: "Content-Type", value: "application/octet-stream" },
+        { key: "Content-Disposition", value: "attachment" },
+        { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+      ],
+    }];
   },
 };
 export default nextConfig;
