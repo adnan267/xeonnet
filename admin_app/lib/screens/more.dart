@@ -36,7 +36,7 @@ class MoreScreen extends StatelessWidget {
       if (s.can('certificates')) tile(Icons.workspace_premium_outlined, 'Certificates', 'Issue and verify letters', const CertificatesScreen()),
     ];
     final people = <Widget>[
-      if (s.can('fees')) tile(Icons.school_outlined, 'Course fees', 'Check student payments', const FeePaymentsScreen()),
+      if (s.can('fees')) tile(Icons.school_outlined, 'Certificate fees', 'Approve to issue certificates', const FeePaymentsScreen()),
       if (s.can('remote')) tile(Icons.fact_check_outlined, 'Remote work', 'Review submitted tasks', const SubmissionsScreen()),
       if (s.can('payouts')) tile(Icons.account_balance_wallet_outlined, 'Withdrawals', 'Pay remote workers', const WithdrawalsScreen()),
       if (s.can('team')) tile(Icons.groups_outlined, 'Team', 'Staff accounts and roles', const TeamScreen()),

@@ -14,7 +14,7 @@ class CourseCardSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Course
-        fields = ["id", "title", "slug", "category", "level", "summary", "image_url", "price", "duration", "lessons", "minutes"]
+        fields = ["id", "title", "slug", "category", "level", "summary", "image_url", "certificate_fee", "duration", "lessons", "minutes"]
 
     def get_lessons(self, c):
         return c.lessons.count()
@@ -114,7 +114,7 @@ class PaymentSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = FeePayment
-        fields = ["id", "enrollment", "method", "method_label", "amount", "reference", "payer_name", "has_proof", "status",
+        fields = ["id", "enrollment", "kind", "method", "method_label", "amount", "reference", "payer_name", "has_proof", "status",
                   "staff_note", "reviewed_at", "created_at", "student_name", "student_email", "student_phone", "course_title"]
 
     def get_has_proof(self, p):
@@ -152,9 +152,9 @@ class EnrollmentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Enrollment
         fields = ["id", "student", "student_name", "student_email", "student_phone", "course", "course_title", "status",
-                  "status_label", "fee", "extra_attempts", "staff_note", "created_at", "activated_at", "completed_at",
+                  "status_label", "fee", "extra_attempts", "staff_note", "created_at", "activated_at", "passed_at", "completed_at",
                   "progress", "attempts_used", "attempts_allowed", "best_score", "certificate"]
-        read_only_fields = ["student", "course", "fee", "created_at", "activated_at", "completed_at", "status"]
+        read_only_fields = ["student", "course", "fee", "created_at", "activated_at", "passed_at", "completed_at", "status"]
 
     def get_progress(self, e):
         total = e.course.lessons.count()
@@ -167,8 +167,7 @@ class EnrollmentSerializer(serializers.ModelSerializer):
         return e.attempts_allowed()
 
     def get_best_score(self, e):
-        s = [a.score for a in e.attempts.all() if a.score is not None]
-        return max(s) if s else None
+        return e.best_score()
 
 
 class SettingsSerializer(serializers.ModelSerializer):

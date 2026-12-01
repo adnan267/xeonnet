@@ -10,7 +10,7 @@ import { api } from "@/lib/api";
 
 type Course = {
   id: number; title: string; slug: string; category: string; level: string; summary: string; description: string; outcomes: string; image_url: string;
-  price: string; duration: string; certificate_title: string; pass_mark: number; max_attempts: number; questions_per_test: number | null;
+  certificate_fee: string; duration: string; certificate_title: string; pass_mark: number; max_attempts: number; questions_per_test: number | null;
   time_limit: number | null; require_all_lessons: boolean; is_published: boolean; sort: number;
 };
 type L = { id?: number; course: number; section: string; title: string; video_url: string; body: string; file_url: string; file_label: string; minutes: number | null; is_preview: boolean; order: number };
@@ -95,7 +95,7 @@ export default function CourseEditor() {
             <label className="field">Title<input required {...bind("title")} /></label>
             <label className="field">Category<input {...bind("category")} placeholder="Web Development, Design…" /></label>
             <label className="field">Level<select {...bind("level")}><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label>
-            <label className="field">Fee (PKR, 0 = free)<input type="number" min={0} step="1" {...bind("price")} /></label>
+            <label className="field">Certificate fee <small>(PKR, paid after passing; 0 = free)</small><input type="number" min={0} step="1" {...bind("certificate_fee")} /></label>
             <label className="field">Duration <small>(on certificate)</small><input {...bind("duration")} placeholder="6 Weeks" /></label>
             <label className="field">Name on certificate <small>(optional)</small><input {...bind("certificate_title")} placeholder={c.title} /></label>
           </div>

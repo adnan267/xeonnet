@@ -1,4 +1,5 @@
 "use client";
+import "../learn.css";
 import { Award, LayoutDashboard, Search, UserRound } from "lucide-react";
 import AppShell, { type NavItem } from "@/components/panel/AppShell";
 
