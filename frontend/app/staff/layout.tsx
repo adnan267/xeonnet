@@ -10,7 +10,7 @@ const nav: NavItem[] = [
   { href: "/staff/tasks", label: "My tasks", icon: CheckSquare, module: "tasks" },
   { href: "/staff/certificates", label: "Certificates", icon: Award, module: "certificates" },
   { href: "/staff/learning", label: "Courses", icon: GraduationCap, module: "learning" },
-  { href: "/staff/learning/payments", label: "Course fees", icon: Receipt, module: "fees" },
+  { href: "/staff/learning/payments", label: "Certificate fees", icon: Receipt, module: "fees" },
   { href: "/staff/remote", label: "Remote work", icon: Briefcase, module: "remote" },
   { href: "/staff/remote/withdrawals", label: "Payouts", icon: Wallet, module: "payouts" },
   { href: "/staff/inbox", label: "Inbox & reviews", icon: Inbox, module: "inbox" },

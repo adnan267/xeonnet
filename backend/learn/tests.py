@@ -31,7 +31,7 @@ def answer_all(paper, right=True):
 class Learning(TestCase):
     def setUp(self):
         self.c = Course.objects.get(slug="social-media-marketing")
-        self.c.is_published, self.c.price = True, Decimal("5000")
+        self.c.is_published, self.c.certificate_fee = True, Decimal("1500")
         self.c.save()
         self.hr, self.hr_api = staff("hr")
         self.acc, self.acc_api = staff("accounts")
@@ -43,37 +43,33 @@ class Learning(TestCase):
         self.assertEqual(r.status_code, 201, r.content)
         return s, r.json()["enrollment"]
 
+    def pass_test(self, s, eid):
+        for lid in self.c.lessons.values_list("id", flat=True):
+            s.post(f"/api/learn/courses/{eid}/lessons/{lid}", {"done": True}, format="json")
+        paper = s.post(f"/api/learn/courses/{eid}/test", {}, format="json").json()
+        return s.post(f"/api/learn/attempts/{paper['attempt']}", {"answers": answer_all(paper)}, format="json").json()
+
     def test_public_listing_hides_drafts_and_answers(self):
         Course.objects.create(title="Draft", is_published=False)
-        titles = [x["title"] for x in APIClient().get("/api/public/courses").json()]
+        rows = APIClient().get("/api/public/courses").json()
+        titles = [x["title"] for x in rows]
         self.assertNotIn("Draft", titles)
         self.assertEqual(len(titles), 8)
+        self.assertIn("certificate_fee", rows[0])
+        self.assertNotIn("price", rows[0])
         d = APIClient().get(f"/api/public/courses/{self.c.slug}").json()
         self.assertEqual(len(d["syllabus"]), 6)
         self.assertEqual(len(d["previews"]), 1)
         self.assertNotIn("correct", str(d))
 
-    def test_paid_course_full_flow(self):
+    def test_free_course_paid_certificate_full_flow(self):
         s, eid = self.join()
         self.assertEqual(s.get("/api/auth/me").json()["is_student"], True)
         course = s.get(f"/api/learn/courses/{eid}").json()
-        self.assertEqual(course["enrollment"]["status"], "unpaid")
-        self.assertEqual(len(course["lessons"]), 1)                                     # only the free preview
+        self.assertEqual((course["enrollment"]["status"], len(course["lessons"])), ("active", 6))     # free: all lessons open
         lesson_ids = list(self.c.lessons.values_list("id", flat=True))
-        self.assertEqual(s.post(f"/api/learn/courses/{eid}/lessons/{lesson_ids[1]}", {"done": True}, format="json").status_code, 400)
-        self.assertEqual(s.post(f"/api/learn/courses/{eid}/pay", {"method": "jazzcash"}, format="json").status_code, 400)
-        p = s.post(f"/api/learn/courses/{eid}/pay", {"method": "jazzcash", "reference": "JC123", "payer_name": "Sana"}, format="json")
-        self.assertEqual(p.status_code, 201, p.content)
-        self.assertEqual(p.json()["amount"], "5000.00")
-        self.assertEqual(s.post(f"/api/learn/courses/{eid}/pay", {"method": "jazzcash", "reference": "x"}, format="json").status_code, 400)
-        # HR cannot approve fees; Accounts can. Reject first, then pay again and approve.
-        self.assertEqual(self.hr_api.post(f"/api/staff/learn/payments/{p.json()['id']}/approve", {}, format="json").status_code, 403)
-        self.acc_api.post(f"/api/staff/learn/payments/{p.json()['id']}/reject", {"note": "Wrong amount"}, format="json")
-        self.assertEqual(Enrollment.objects.get(pk=eid).status, "unpaid")
-        p2 = s.post(f"/api/learn/courses/{eid}/pay", {"method": "bank", "reference": "BANK9"}, format="json").json()
-        self.acc_api.post(f"/api/staff/learn/payments/{p2['id']}/approve", {}, format="json")
-        course = s.get(f"/api/learn/courses/{eid}").json()
-        self.assertEqual((course["enrollment"]["status"], len(course["lessons"])), ("active", 6))
+        # no fee before passing
+        self.assertEqual(s.post(f"/api/learn/courses/{eid}/pay", {"method": "jazzcash", "reference": "JC1"}, format="json").status_code, 400)
         # test locked until lessons are done
         self.assertEqual(s.post(f"/api/learn/courses/{eid}/test", {}, format="json").status_code, 400)
         for lid in lesson_ids:
@@ -82,7 +78,7 @@ class Learning(TestCase):
         self.assertEqual(len(paper["questions"]), 10)
         self.assertNotIn("correct", str(paper))
         self.assertEqual(s.post(f"/api/learn/courses/{eid}/test", {}, format="json").json()["attempt"], paper["attempt"])  # same open test
-        # fail 3 times -> locked; staff gives one more; pass -> certificate
+        # fail 3 times -> locked; staff gives one more; pass -> certificate fee due
         for i in range(3):
             r = s.post(f"/api/learn/attempts/{paper['attempt']}", {"answers": answer_all(paper, right=False)}, format="json").json()
             self.assertFalse(r["passed"])
@@ -94,17 +90,54 @@ class Learning(TestCase):
         paper = s.post(f"/api/learn/courses/{eid}/test", {}, format="json").json()
         r = s.post(f"/api/learn/attempts/{paper['attempt']}", {"answers": answer_all(paper)}, format="json").json()
         self.assertTrue(r["passed"])
-        self.assertEqual(r["score"], 100)
-        self.assertTrue(r["certificate"].startswith("XN-CRS-"))
+        self.assertEqual((r["score"], r["status"], r["fee"], r["certificate"]), (100, "passed", "1500.00", None))
         self.assertEqual(s.post(f"/api/learn/attempts/{paper['attempt']}", {"answers": {}}, format="json").status_code, 400)
-        v = APIClient().get(f"/api/public/verify/{r['certificate']}").json()
-        self.assertEqual((v["holder_name"], v["doc_type"], v["title"]), ("Sana Malik", "Course Certificate", self.c.title))
-        certs = s.get("/api/learn/certificates").json()
-        self.assertEqual(certs[0]["code"], r["certificate"])
-
-    def test_free_course_opens_at_once_and_roles_are_separate(self):
-        self.c.price = Decimal("0")
+        self.assertEqual(s.post(f"/api/learn/courses/{eid}/test", {}, format="json").status_code, 400)            # no more tests
+        self.c.certificate_fee = Decimal("9999")                                                             # fee fixed at passing
         self.c.save()
+        # pay the certificate fee: reject once, then approve
+        self.assertEqual(s.post(f"/api/learn/courses/{eid}/pay", {"method": "jazzcash"}, format="json").status_code, 400)
+        p = s.post(f"/api/learn/courses/{eid}/pay", {"method": "jazzcash", "reference": "JC123", "payer_name": "Sana"}, format="json")
+        self.assertEqual(p.status_code, 201, p.content)
+        self.assertEqual((p.json()["amount"], p.json()["kind"]), ("1500.00", "certificate"))
+        self.assertEqual(s.post(f"/api/learn/courses/{eid}/pay", {"method": "jazzcash", "reference": "x"}, format="json").status_code, 400)
+        self.assertEqual(Enrollment.objects.get(pk=eid).status, "review")
+        self.assertEqual(self.hr_api.post(f"/api/staff/learn/payments/{p.json()['id']}/approve", {}, format="json").status_code, 403)
+        self.acc_api.post(f"/api/staff/learn/payments/{p.json()['id']}/reject", {"note": "Wrong amount"}, format="json")
+        self.assertEqual(Enrollment.objects.get(pk=eid).status, "passed")
+        self.assertEqual(s.get("/api/learn/certificates").json(), [])
+        p2 = s.post(f"/api/learn/courses/{eid}/pay", {"method": "bank", "reference": "BANK9"}, format="json").json()
+        self.acc_api.post(f"/api/staff/learn/payments/{p2['id']}/approve", {}, format="json")
+        course = s.get(f"/api/learn/courses/{eid}").json()
+        self.assertEqual((course["enrollment"]["status"], len(course["lessons"])), ("completed", 6))   # lessons stay open
+        code = course["certificate"]["code"]
+        self.assertTrue(code.startswith("XN-CRS-"))
+        v = APIClient().get(f"/api/public/verify/{code}").json()
+        self.assertEqual((v["holder_name"], v["doc_type"], v["title"]), ("Sana Malik", "Course Certificate", self.c.title))
+        self.assertEqual(s.get("/api/learn/certificates").json()[0]["code"], code)
+        self.assertEqual(s.post(f"/api/learn/courses/{eid}/pay", {"method": "bank", "reference": "again"}, format="json").status_code, 400)
+        self.assertEqual(Decimal(self.acc_api.get("/api/staff/learn/overview").json()["fees_received"]), Decimal("1500"))
+
+    def test_free_certificate_is_issued_on_passing(self):
+        self.c.certificate_fee = Decimal("0")
+        self.c.save()
+        s, eid = self.join()
+        r = self.pass_test(s, eid)
+        self.assertTrue(r["passed"])
+        self.assertEqual(r["status"], "completed")
+        self.assertTrue(r["certificate"].startswith("XN-CRS-"))
+
+    def test_cash_at_office_issues_certificate(self):
+        s, eid = self.join()
+        self.assertEqual(self.acc_api.post(f"/api/staff/learn/enrollments/{eid}/cash", {}, format="json").status_code, 400)  # not passed yet
+        self.pass_test(s, eid)
+        self.assertEqual(self.hr_api.post(f"/api/staff/learn/enrollments/{eid}/cash", {}, format="json").status_code, 403)  # HR: no fees
+        r = self.acc_api.post(f"/api/staff/learn/enrollments/{eid}/cash", {"note": "Paid at office"}, format="json")
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertEqual(r.json()["status"], "completed")
+        self.assertTrue(r.json()["certificate"].startswith("XN-CRS-"))
+
+    def test_roles_are_separate(self):
         s, eid = self.join()
         self.assertEqual(Enrollment.objects.get(pk=eid).status, "active")
         for path in ["/api/staff/dashboard", "/api/remote/home", "/api/portal/summary", "/api/staff/learn/courses"]:
@@ -114,8 +147,8 @@ class Learning(TestCase):
         self.assertEqual(self.hr_api.get("/api/learn/home").status_code, 403)
 
     def test_staff_builds_course(self):
-        c = self.hr_api.post("/api/staff/learn/courses", {"title": "Python for Beginners", "price": "8000", "duration": "6 Weeks"}, format="json").json()
-        self.assertEqual(c["slug"], "python-for-beginners")
+        c = self.hr_api.post("/api/staff/learn/courses", {"title": "Python for Beginners", "certificate_fee": "2000", "duration": "6 Weeks"}, format="json").json()
+        self.assertEqual((c["slug"], c["certificate_fee"]), ("python-for-beginners", "2000.00"))
         self.assertEqual(self.hr_api.post("/api/staff/learn/questions", {"course": c["id"], "text": "Q", "options": ["A"], "correct": 0}, format="json").status_code, 400)
         self.assertEqual(self.hr_api.post("/api/staff/learn/questions", {"course": c["id"], "text": "Q", "options": ["A", "B"], "correct": 1}, format="json").status_code, 201)
         self.assertEqual(self.hr_api.post("/api/staff/learn/lessons", {"course": c["id"], "title": "Intro", "video_url": "https://youtu.be/abc"}, format="json").status_code, 201)

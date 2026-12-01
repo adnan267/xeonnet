@@ -13,7 +13,7 @@ class LessonInline(admin.TabularInline):
 
 @admin.register(Course)
 class CourseAdmin(admin.ModelAdmin):
-    list_display = ["title", "price", "is_published"]
+    list_display = ["title", "certificate_fee", "is_published"]
     inlines = [LessonInline]
 
 

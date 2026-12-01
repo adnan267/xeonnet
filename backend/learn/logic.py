@@ -1,4 +1,7 @@
-"""Rules for enrolling, paying, studying and the test. API views call these; they raise ValidationError."""
+"""Rules for enrolling, studying, the test and paying for the certificate. API views call these; they raise ValidationError.
+
+Flow: enroll (free, opens at once) -> lessons -> test (free) -> passed -> certificate fee (if the course has one)
+-> staff approve the payment -> certificate issued. A course with no certificate fee issues it straight away."""
 import random
 from datetime import timedelta
 
@@ -20,15 +23,16 @@ def enroll(user, course):
         return existing
     if not LearnSettings.get().enroll_open:
         raise ValidationError({"detail": "Enrolment is closed right now."})
-    e = Enrollment.objects.create(student=user, course=course, fee=course.price)
-    if course.is_free:
-        e.activate()
-    return e
+    return Enrollment.objects.create(student=user, course=course, status="active", activated_at=timezone.now())
 
 
 def submit_payment(enrollment, method, reference="", payer_name="", proof=""):
-    if enrollment.status not in ("unpaid", "review"):
-        raise ValidationError({"detail": "This course is already open for you."})
+    """Certificate fee, sent after passing the test."""
+    if enrollment.status == "review" or enrollment.payments.filter(status="pending", kind="certificate").exists():
+        raise ValidationError({"detail": "Your payment is already being checked."})
+    if enrollment.status != "passed":
+        raise ValidationError({"detail": "Pass the test first. The certificate fee is paid after you pass."
+                               if enrollment.status == "active" else "There is no certificate fee to pay."})
     if method not in ("jazzcash", "easypaisa", "bank"):
         raise ValidationError({"method": "Choose JazzCash, Easypaisa or bank transfer."})
     reference, proof = (reference or "").strip(), (proof or "").strip()
@@ -36,25 +40,41 @@ def submit_payment(enrollment, method, reference="", payer_name="", proof=""):
         raise ValidationError({"reference": "Enter the transaction ID or upload a screenshot."})
     if proof and (not proof.startswith("data:image/") or len(proof) > MAX_PROOF):
         raise ValidationError({"proof": "Upload a JPG or PNG screenshot under 1.5 MB."})
-    if enrollment.payments.filter(status="pending").exists():
-        raise ValidationError({"detail": "Your payment is already being checked."})
     with transaction.atomic():
-        p = FeePayment.objects.create(enrollment=enrollment, method=method, amount=enrollment.fee, reference=reference[:120],
-                                      payer_name=(payer_name or "")[:120], proof=proof)
+        p = FeePayment.objects.create(enrollment=enrollment, kind="certificate", method=method, amount=enrollment.fee,
+                                      reference=reference[:120], payer_name=(payer_name or "")[:120], proof=proof)
         enrollment.status = "review"
         enrollment.save(update_fields=["status"])
     return p
 
 
 def approve_payment(p, staff, note=""):
+    """Returns the payment; issues the certificate when it is a certificate fee."""
     with transaction.atomic():
         p = FeePayment.objects.select_for_update().get(pk=p.pk)
         if p.status != "pending":
             raise ValidationError({"detail": "This payment was already checked."})
         p.status, p.staff_note, p.reviewed_by, p.reviewed_at = "approved", (note or "")[:1000], staff, timezone.now()
         p.save()
-        p.enrollment.activate()
+        e = Enrollment.objects.select_for_update().get(pk=p.enrollment_id)
+        if p.kind == "certificate" and e.status in ("passed", "review"):
+            issue_certificate(e)
     return p
+
+
+def record_cash(enrollment, staff, note="", reference=""):
+    """Certificate fee paid at the office (no online proof)."""
+    with transaction.atomic():
+        e = Enrollment.objects.select_for_update().get(pk=enrollment.pk)
+        if e.status not in ("passed", "review"):
+            raise ValidationError({"detail": "This student has no certificate fee to pay."})
+        if e.payments.filter(status="pending").exists():
+            raise ValidationError({"detail": "The student already sent a payment. Approve it under Certificate fees."})
+        FeePayment.objects.create(enrollment=e, kind="certificate", method="cash", amount=e.fee, status="approved",
+                                  reviewed_by=staff, reviewed_at=timezone.now(), staff_note=(note or "")[:1000] or "Paid at the office",
+                                  reference=(reference or "")[:120])
+        issue_certificate(e)
+    return e
 
 
 def reject_payment(p, staff, note):
@@ -68,14 +88,14 @@ def reject_payment(p, staff, note):
         p.save()
         e = p.enrollment
         if e.status == "review":
-            e.status = "unpaid"
+            e.status = "passed"
             e.save(update_fields=["status"])
     return p
 
 
 def require_open(enrollment):
-    if enrollment.status not in ("active", "completed"):
-        raise ValidationError({"detail": "Pay the course fee to open the lessons."})
+    if not enrollment.is_open():
+        raise ValidationError({"detail": "This enrolment was cancelled. Please contact Xeon Net."})
 
 
 def lessons_done(enrollment):
@@ -101,17 +121,17 @@ def test_status(enrollment):
     reason = ""
     if not c.questions.exists():
         reason = "The test for this course is not ready yet."
-    elif enrollment.status == "completed":
+    elif enrollment.status in ("passed", "review", "completed"):
         reason = "You have passed this course."
     elif enrollment.status != "active":
-        reason = "Pay the course fee to open the course."
+        reason = "This enrolment was cancelled. Please contact Xeon Net."
     elif c.require_all_lessons and done < total:
         reason = f"Finish all lessons first ({done} of {total} done)."
     elif used >= allowed:
         reason = "You have used all your tries. Please contact Xeon Net to get another chance."
     return {"can_start": not reason, "reason": reason, "attempts_used": used, "attempts_allowed": allowed,
             "lessons_done": done, "lessons_total": total, "pass_mark": c.pass_mark, "time_limit": c.time_limit,
-            "questions": min(c.questions_per_test or 10**6, c.questions.count())}
+            "questions": min(c.questions_per_test or 10**6, c.questions.count()), "certificate_fee": str(c.certificate_fee)}
 
 
 def _deadline(attempt):
@@ -198,19 +218,27 @@ def grade(attempt, answers):
         attempt.passed = attempt.score >= e.course.pass_mark
         attempt.submitted_at = timezone.now()
         attempt.save()
-        if attempt.passed and e.status != "completed":
-            issue_certificate(e, attempt.score)
+        if attempt.passed and e.status == "active":
+            e = Enrollment.objects.select_for_update().get(pk=e.pk)
+            e.status, e.passed_at, e.fee = "passed", attempt.submitted_at, e.course.certificate_fee
+            e.save(update_fields=["status", "passed_at", "fee"])
+            if e.fee <= 0:
+                issue_certificate(e)
     return attempt
 
 
-def issue_certificate(enrollment, score):
+def issue_certificate(enrollment):
     from office.models import Credential
+    if enrollment.credential_id:
+        return enrollment.credential
     c, today = enrollment.course, timezone.localdate()
+    score = enrollment.best_score()
+    end = timezone.localtime(enrollment.passed_at).date() if enrollment.passed_at else today
     cred = Credential.objects.create(
         holder_name=enrollment.student.display_name, doc_type="Course Certificate",
         title=c.certificate_title or c.title, duration=c.duration,
-        start_date=(enrollment.activated_at or enrollment.created_at).date(), end_date=today, issued_on=today,
-        note=f"Online course passed with {score}%")
+        start_date=timezone.localtime(enrollment.activated_at or enrollment.created_at).date(), end_date=end, issued_on=today,
+        note=f"Online course passed with {score}%" if score is not None else "Online course passed")
     enrollment.credential, enrollment.status, enrollment.completed_at = cred, "completed", timezone.now()
     enrollment.save(update_fields=["credential", "status", "completed_at"])
     return cred

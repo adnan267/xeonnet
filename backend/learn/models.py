@@ -2,15 +2,15 @@
 Online learning: courses made of lessons (video / text / files), a multiple-choice test that is
 marked automatically, and a Xeon Net certificate (XN-CRS-YYYY-NNNN) when the student passes.
 
-Fees: the student pays by JazzCash / Easypaisa / bank and uploads the proof; staff approve it and the
-course opens. `FeePayment.method = "gateway"` is reserved for an online payment gateway later.
+Enrolling, the lessons and the test are free. Only the certificate has a fee (per course, 0 = free):
+after passing, the student pays by JazzCash / Easypaisa / bank and uploads the proof; staff approve it
+and the certificate is issued. `FeePayment.method = "gateway"` is reserved for an online payment gateway later.
 """
 import secrets
 from decimal import Decimal
 
 from django.conf import settings
 from django.db import models
-from django.utils import timezone
 from django.utils.text import slugify
 
 
@@ -44,7 +44,8 @@ class Course(models.Model):
     description = models.TextField(blank=True)
     outcomes = models.TextField(blank=True, help_text="What students will learn, one per line")
     image_url = models.URLField(blank=True)
-    price = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0"), help_text="PKR; 0 = free")
+    certificate_fee = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0"),
+                                          help_text="PKR, paid after passing the test; 0 = free certificate")
     duration = models.CharField(max_length=60, blank=True, help_text="e.g. 6 Weeks (printed on the certificate)")
     certificate_title = models.CharField(max_length=160, blank=True, help_text="Course name on the certificate (default: title)")
     pass_mark = models.PositiveSmallIntegerField(default=60, help_text="Percent needed to pass")
@@ -72,8 +73,8 @@ class Course(models.Model):
         super().save(*args, **kwargs)
 
     @property
-    def is_free(self):
-        return self.price <= 0
+    def certificate_is_free(self):
+        return self.certificate_fee <= 0
 
 
 class Lesson(models.Model):
@@ -104,18 +105,19 @@ class Question(models.Model):
 
 
 class Enrollment(models.Model):
-    STATUSES = [("unpaid", "Waiting for payment"), ("review", "Payment being checked"), ("active", "Studying"),
-                ("completed", "Completed"), ("cancelled", "Cancelled")]
+    STATUSES = [("active", "Studying"), ("passed", "Passed, certificate fee due"), ("review", "Certificate fee being checked"),
+                ("completed", "Certified"), ("cancelled", "Cancelled")]
 
     student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="enrollments")
     course = models.ForeignKey(Course, on_delete=models.PROTECT, related_name="enrollments")
-    status = models.CharField(max_length=10, choices=STATUSES, default="unpaid")
-    fee = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0"), help_text="PKR at the time of enrolling")
+    status = models.CharField(max_length=10, choices=STATUSES, default="active")
+    fee = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0"), help_text="Certificate fee (PKR) when the student passed")
     extra_attempts = models.PositiveSmallIntegerField(default=0, help_text="Extra test tries given by staff")
     credential = models.OneToOneField("office.Credential", null=True, blank=True, on_delete=models.SET_NULL, related_name="enrollment")
     staff_note = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     activated_at = models.DateTimeField(null=True, blank=True)
+    passed_at = models.DateTimeField(null=True, blank=True)
     completed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
@@ -128,18 +130,23 @@ class Enrollment(models.Model):
     def attempts_used(self):
         return self.attempts.exclude(submitted_at__isnull=True).count()
 
-    def activate(self):
-        if self.status in ("unpaid", "review"):
-            self.status, self.activated_at = "active", timezone.now()
-            self.save(update_fields=["status", "activated_at"])
+    def is_open(self):
+        """Lessons stay open after passing and after the certificate."""
+        return self.status != "cancelled"
+
+    def best_score(self):
+        s = [a.score for a in self.attempts.all() if a.score is not None]
+        return max(s) if s else None
 
 
 class FeePayment(models.Model):
+    KINDS = [("certificate", "Certificate fee"), ("course", "Course fee (old)")]
     METHODS = [("jazzcash", "JazzCash"), ("easypaisa", "Easypaisa"), ("bank", "Bank transfer"), ("cash", "Cash"),
                ("gateway", "Online payment")]
     STATUSES = [("pending", "Being checked"), ("approved", "Approved"), ("rejected", "Rejected")]
 
     enrollment = models.ForeignKey(Enrollment, on_delete=models.CASCADE, related_name="payments")
+    kind = models.CharField(max_length=12, choices=KINDS, default="certificate")
     method = models.CharField(max_length=10, choices=METHODS)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     reference = models.CharField(max_length=120, blank=True, help_text="Transaction ID")

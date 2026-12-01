@@ -7,10 +7,10 @@ import { rs } from "@/components/learn/shared";
 import { api } from "@/lib/api";
 import { fdatetime } from "@/lib/format";
 
-type P = { id: number; enrollment: number; method: string; method_label: string; amount: string; reference: string; payer_name: string; has_proof: boolean; proof?: string; status: string; staff_note: string; created_at: string; student_name: string; student_email: string; student_phone: string; course_title: string };
+type P = { id: number; enrollment: number; kind: "certificate" | "course"; method: string; method_label: string; amount: string; reference: string; payer_name: string; has_proof: boolean; proof?: string; status: string; staff_note: string; created_at: string; student_name: string; student_email: string; student_phone: string; course_title: string };
 
 export default function FeePayments() {
-  useTitle("Course fees");
+  useTitle("Certificate fees");
   const { can } = useMe();
   const [status, setStatus] = useState("pending");
   const [rows, reload, err] = useLoad<P[]>(`staff/learn/payments?status=${status}`, [status]);
@@ -23,7 +23,7 @@ export default function FeePayments() {
   async function act(kind: "approve" | "reject") {
     try {
       await api(`staff/learn/payments/${open!.id}/${kind}`, { body: { note } });
-      setMsg({ ok: true, text: kind === "approve" ? `Approved: ${open!.course_title} is now open for ${open!.student_name}.` : "Rejected: the student was told why." });
+      setMsg({ ok: true, text: kind === "approve" ? (open!.kind === "certificate" ? `Approved: the certificate for ${open!.course_title} was issued to ${open!.student_name}.` : "Approved.") : "Rejected: the student was told why." });
       setOpen(null); reload();
     } catch (e) { setMsg({ ok: false, text: (e as Error).message }); }
   }
@@ -40,7 +40,7 @@ export default function FeePayments() {
           <tbody>{rows?.map((p) => (
             <tr key={p.id}>
               <td><b>{p.student_name}</b><br /><span className="muted small">{p.student_phone || p.student_email}</span></td>
-              <td className="small">{p.course_title}</td>
+              <td className="small">{p.course_title}{p.kind === "course" && <><br /><span className="muted">Old course fee</span></>}</td>
               <td className="small">{p.method_label}{p.reference ? <> · ID <b>{p.reference}</b></> : null}{p.payer_name ? <><br />{p.payer_name}</> : null}<br /><span className="muted">{fdatetime(p.created_at)}{p.has_proof ? " · screenshot" : ""}</span></td>
               <td className="r"><b>{rs(p.amount)}</b></td>
               <td><Status s={p.status === "pending" ? "pending" : p.status} label={{ pending: "to check", approved: "approved", rejected: "rejected" }[p.status]} /></td>
@@ -59,7 +59,7 @@ export default function FeePayments() {
             {write && open.status === "pending" && (
               <>
                 <label className="field">Note <small>(needed to reject; the student sees it)</small><input value={note} onChange={(e) => setNote(e.target.value)} /></label>
-                <div className="row"><button className="btn" onClick={() => act("approve")}>Payment received: open course</button><button className="btn btn-ghost" onClick={() => act("reject")} disabled={!note.trim()}>Reject</button></div>
+                <div className="row"><button className="btn" onClick={() => act("approve")}>{open.kind === "certificate" ? "Payment received: issue certificate" : "Payment received"}</button><button className="btn btn-ghost" onClick={() => act("reject")} disabled={!note.trim()}>Reject</button></div>
               </>
             )}
           </div>

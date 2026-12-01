@@ -59,7 +59,7 @@ def course_detail(request, slug):
 @permission_classes([AllowAny])
 @throttle_classes([SignupThrottle])
 def enroll(request, slug):
-    """Enroll in a course. New students also create their account here (free and instant)."""
+    """Enroll in a course (free, opens at once). New students also create their account here."""
     c = get_object_or_404(Course, slug=slug, is_published=True)
     u = request.user
     if u.is_authenticated:
@@ -93,8 +93,6 @@ def enroll(request, slug):
                                          last_name=last[:150], phone=phone[:40])
         login(request, u, backend="accounts.backends.EmailBackend")
     e = logic.enroll(u, c)
-    if e.status == "unpaid":
-        notify.to_staff("fees", "New enrolment", f"{u.display_name} · {c.title} (waiting for payment)")
     return Response({"enrollment": e.id, "status": e.status, "me": me_payload(u)}, status=201)
 
 
@@ -124,8 +122,7 @@ class StudentCourse(APIView):
         logic.close_expired(e)
         e.refresh_from_db()
         c = e.course
-        open_ = e.status in ("active", "completed")
-        lessons = c.lessons.all() if open_ else c.lessons.filter(is_preview=True)
+        lessons = c.lessons.all() if e.is_open() else c.lessons.filter(is_preview=True)
         return Response({
             "enrollment": s.EnrollmentSerializer(e).data,
             "course": s.CourseDetailSerializer(c).data,
@@ -146,7 +143,7 @@ class StudentPay(APIView):
         e = _mine(request, pk)
         d = request.data
         p = logic.submit_payment(e, d.get("method"), d.get("reference", ""), d.get("payer_name", ""), d.get("proof", ""))
-        notify.to_staff("fees", "Course fee to check", f"{request.user.display_name} · {e.course.title} · Rs {p.amount}",
+        notify.to_staff("fees", "Certificate fee to check", f"{request.user.display_name} · {e.course.title} · Rs {p.amount}",
                         {"type": "learn_payment"})
         return Response(s.PaymentSerializer(p).data, status=201)
 
@@ -185,7 +182,11 @@ class StudentAttempt(APIView):
             notify.to_student(request.user, "learn_passed", f"You passed {e.course.title}!",
                               f"Congratulations! You scored {a.score}%. Your certificate number is {e.credential.code}. "
                               f"Download it from your dashboard.", {"type": "learn_certificate"})
-        return Response({**s.AttemptSerializer(a).data, "pass_mark": e.course.pass_mark,
+        elif a.passed and e.status == "passed":
+            notify.to_student(request.user, "learn_passed", f"You passed {e.course.title}!",
+                              f"Congratulations! You scored {a.score}%. To get your Xeon Net certificate, pay the certificate fee "
+                              f"of Rs {e.fee:,.0f} from your course page.", {"type": "learn_course"})
+        return Response({**s.AttemptSerializer(a).data, "pass_mark": e.course.pass_mark, "status": e.status, "fee": str(e.fee),
                          "certificate": e.credential.code if e.credential else None, "test": logic.test_status(e)})
 
 
@@ -240,6 +241,11 @@ class EnrollmentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins
     permission_classes = [IsStaffMember, Module.of("learning")]
     serializer_class = s.EnrollmentSerializer
 
+    def get_permissions(self):
+        if self.action == "cash":            # Accounts records fees even without the learning module
+            return [IsStaffMember(), Module.of("fees")()]
+        return super().get_permissions()
+
     def get_queryset(self):
         qs = Enrollment.objects.select_related("student", "course", "credential")
         if self.action != "list":
@@ -271,19 +277,14 @@ class EnrollmentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins
         return Response(s.AttemptSerializer(self.get_object().attempts.all(), many=True).data)
 
     @action(detail=True, methods=["post"])
-    def activate(self, request, pk=None):
-        """Open the course without an online proof (e.g. paid in cash at the office)."""
+    def cash(self, request, pk=None):
+        """Certificate fee paid at the office: record it and issue the certificate."""
         if not can(request.user, "fees", True):
             return Response({"detail": "Only Accounts can mark fees as paid."}, status=403)
-        e = self.get_object()
-        if e.status not in ("unpaid", "review"):
-            return Response({"detail": "The course is already open."}, status=400)
-        with transaction.atomic():
-            FeePayment.objects.create(enrollment=e, method="cash", amount=e.fee, status="approved", reviewed_by=request.user,
-                                      staff_note=str(request.data.get("note", ""))[:1000] or "Paid at the office",
-                                      reference=str(request.data.get("reference", ""))[:120])
-            e.activate()
-        notify.to_student(e.student, "learn_open", f"{e.course.title} is open", "Your fee is received. You can start the lessons now.")
+        e = logic.record_cash(self.get_object(), request.user, str(request.data.get("note", "")), str(request.data.get("reference", "")))
+        notify.to_student(e.student, "learn_certificate", "Your certificate is ready",
+                          f"We received your certificate fee for {e.course.title}. Your certificate number is {e.credential.code}.",
+                          {"type": "learn_certificate"})
         return Response(s.EnrollmentSerializer(e).data)
 
 
@@ -303,16 +304,20 @@ class FeePaymentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewse
     @action(detail=True, methods=["post"])
     def approve(self, request, pk=None):
         p = logic.approve_payment(self.get_object(), request.user, request.data.get("note", ""))
-        notify.to_student(p.enrollment.student, "learn_open", f"{p.enrollment.course.title} is open",
-                          f"We received your fee of Rs {p.amount}. You can start the lessons now.", {"type": "learn_course"})
+        e = Enrollment.objects.select_related("credential", "course", "student").get(pk=p.enrollment_id)
+        if e.credential and p.kind == "certificate":
+            notify.to_student(e.student, "learn_certificate", "Your certificate is ready",
+                              f"We received your certificate fee of Rs {p.amount:,.0f} for {e.course.title}. "
+                              f"Your certificate number is {e.credential.code}. Download it from your dashboard.",
+                              {"type": "learn_certificate"})
         return Response(s.PaymentSerializer(p).data)
 
     @action(detail=True, methods=["post"])
     def reject(self, request, pk=None):
         p = logic.reject_payment(self.get_object(), request.user, request.data.get("note", ""))
         notify.to_student(p.enrollment.student, "learn_payment_rejected", "Payment not confirmed",
-                          f"We could not confirm your payment for {p.enrollment.course.title}: {p.staff_note}\n"
-                          "Please check and send the details again.", {"type": "learn_course"})
+                          f"We could not confirm your certificate fee for {p.enrollment.course.title}: {p.staff_note}\n"
+                          "Please check and send the details again from your course page.", {"type": "learn_course"})
         return Response(s.PaymentSerializer(p).data)
 
 
@@ -343,6 +348,7 @@ class LearnOverview(APIView):
             "students": Enrollment.objects.values("student").distinct().count(),
             "studying": Enrollment.objects.filter(status="active").count(),
             "completed": Enrollment.objects.filter(status="completed").count(),
+            "fee_due": Enrollment.objects.filter(status__in=["passed", "review"]).count(),
             "payments_to_check": FeePayment.objects.filter(status="pending").count(),
             "fees_received": str(approved),
         })

@@ -6,7 +6,8 @@ import '../session.dart';
 import '../theme.dart';
 import '../widgets.dart';
 
-/// Course fee payments sent by students (JazzCash, bank...) waiting for a check.
+/// Certificate fees sent by students after passing (JazzCash, bank...) waiting for a check.
+/// Approving one issues the student's certificate.
 class FeePaymentsScreen extends StatefulWidget {
   const FeePaymentsScreen({super.key});
 
@@ -32,7 +33,7 @@ class _FeePaymentsScreenState extends State<FeePaymentsScreen> {
   Widget build(BuildContext context) {
     final write = Session.instance.can('fees', write: true);
     return Scaffold(
-      appBar: AppBar(title: const Text('Course fees')),
+      appBar: AppBar(title: const Text('Certificate fees')),
       body: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),

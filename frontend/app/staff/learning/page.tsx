@@ -6,11 +6,11 @@ import { useEffect, useState } from "react";
 import { useMe, useTitle } from "@/components/panel/AppShell";
 import LearnTabs from "@/components/panel/LearnTabs";
 import { Flash, Modal, Status, useLoad } from "@/components/panel/ui";
-import { rs } from "@/components/learn/shared";
+import { certFee, rs } from "@/components/learn/shared";
 import { api } from "@/lib/api";
 
-type Course = { id: number; title: string; slug: string; category: string; price: string; is_published: boolean; lessons_count: number; questions_count: number; students: number };
-type Overview = { courses: number; students: number; studying: number; completed: number; payments_to_check: number; fees_received: string };
+type Course = { id: number; title: string; slug: string; category: string; certificate_fee: string; is_published: boolean; lessons_count: number; questions_count: number; students: number };
+type Overview = { courses: number; students: number; studying: number; completed: number; fee_due: number; payments_to_check: number; fees_received: string };
 type Cfg = { enroll_open: boolean; payment_instructions: string; gateway_enabled: boolean };
 
 export default function LearningAdmin() {
@@ -46,19 +46,20 @@ export default function LearningAdmin() {
           <div className="kpi"><b>{o.courses}</b><span>Published courses</span></div>
           <div className="kpi"><b>{o.students}</b><span>Students</span></div>
           <div className="kpi"><b>{o.studying}</b><span>Studying now</span></div>
-          <div className="kpi"><b>{o.completed}</b><span>Passed / certified</span></div>
-          <Link href="/staff/learning/payments" className="kpi"><b style={{ color: o.payments_to_check ? "var(--accent)" : undefined }}>{o.payments_to_check}</b><span>Fee payments to check</span></Link>
-          <div className="kpi"><b>{rs(o.fees_received)}</b><span>Fees received</span></div>
+          <div className="kpi"><b>{o.completed}</b><span>Certified</span></div>
+          <div className="kpi"><b>{o.fee_due}</b><span>Passed, certificate fee due</span></div>
+          <Link href="/staff/learning/payments" className="kpi"><b style={{ color: o.payments_to_check ? "var(--accent)" : undefined }}>{o.payments_to_check}</b><span>Certificate fees to check</span></Link>
+          <div className="kpi"><b>{rs(o.fees_received)}</b><span>Certificate fees received</span></div>
         </div>
       )}
       <div className="toolbar"><h3 className="panel-title" style={{ margin: 0 }}>Courses</h3>
         <div className="row"><a className="btn btn-ghost btn-sm" href="/courses" target="_blank">Public page</a>{write && <button className="btn btn-sm" onClick={() => setNewTitle("")}><Plus /> New course</button>}</div></div>
       <div className="table-wrap"><table className="tbl">
-        <thead><tr><th>Course</th><th>Fee</th><th>Content</th><th>Students</th><th>Status</th></tr></thead>
+        <thead><tr><th>Course</th><th>Certificate</th><th>Content</th><th>Students</th><th>Status</th></tr></thead>
         <tbody>{rows?.map((c) => (
           <tr key={c.id}>
             <td><Link href={`/staff/learning/${c.id}`}><b>{c.title}</b></Link><br /><span className="muted small">{c.category}</span></td>
-            <td>{rs(c.price)}</td>
+            <td>{certFee(c.certificate_fee)}</td>
             <td className="small">{c.lessons_count} lessons · {c.questions_count} questions</td>
             <td>{c.students}</td>
             <td>{c.is_published ? <Status s="active" label="published" /> : <Status s="draft" label="draft" />}</td>
@@ -75,13 +76,13 @@ export default function LearningAdmin() {
       )}
       {cfg && (
         <form onSubmit={saveCfg} className="panel stack" style={{ marginTop: 20 }}>
-          <h3 className="panel-title" style={{ margin: 0 }}>Enrolment &amp; payment settings</h3>
-          <label className="field">How students should pay <small>(shown on the payment step)</small>
+          <h3 className="panel-title" style={{ margin: 0 }}>Enrolment &amp; certificate fee settings</h3>
+          <label className="field">How students should pay <small>(shown when a student pays for the certificate)</small>
             <textarea rows={4} disabled={!write} value={cfg.payment_instructions} onChange={(e) => setCfg({ ...cfg, payment_instructions: e.target.value })}
               placeholder={"JazzCash: 03xx xxxxxxx (Account name)\nEasypaisa: 03xx xxxxxxx\nMention your email in the payment note."} /></label>
           <p className="muted small" style={{ margin: 0 }}>Bank details from Settings → Bank details are shown too.</p>
           <label className="row" style={{ ["--gap" as string]: "8px" }}><input type="checkbox" disabled={!write} checked={cfg.enroll_open} onChange={(e) => setCfg({ ...cfg, enroll_open: e.target.checked })} /> Students can enroll</label>
-          <p className="muted small" style={{ margin: 0 }}>Online card / wallet payments need a merchant account (JazzCash, Easypaisa or a card gateway). Until then students pay manually and you approve under Fee payments.</p>
+          <p className="muted small" style={{ margin: 0 }}>Online card / wallet payments need a merchant account (JazzCash, Easypaisa or a card gateway). Until then students pay manually and you approve under Certificate fees. Courses, lessons and tests are always free.</p>
           {write && <div><button className="btn btn-sm">Save</button></div>}
         </form>
       )}

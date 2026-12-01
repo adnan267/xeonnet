@@ -9,7 +9,7 @@ export default function LearnTabs({ toCheck }: { toCheck?: number }) {
   const tabs = [
     { href: "/staff/learning", label: "Courses", show: can("learning") },
     { href: "/staff/learning/students", label: "Students", show: can("learning") },
-    { href: "/staff/learning/payments", label: "Fee payments", n: toCheck, show: can("fees") },
+    { href: "/staff/learning/payments", label: "Certificate fees", n: toCheck, show: can("fees") },
   ];
   return (
     <nav className="subtabs">
