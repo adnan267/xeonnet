@@ -443,7 +443,7 @@ class _ProjectFormState extends State<ProjectForm> {
   late DateTime? _start = _e.isEmpty ? DateTime.now() : parseDate(_e['start_date']);
   late DateTime? _due = parseDate(_e['due_date']);
   late bool _visible = _e.isEmpty ? true : boolOf(_e['visible_to_client']);
-  late Set<int> _members = {for (final m in (_e['members'] is List ? _e['members'] as List : const [])) intOf(m)};
+  late final Set<int> _members = {for (final m in (_e['members'] is List ? _e['members'] as List : const [])) intOf(m)};
   List<Json> _clients = [];
   List<Json> _people = [];
   bool _busy = false;

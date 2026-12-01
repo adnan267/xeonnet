@@ -19,7 +19,7 @@ Tabs and buttons follow the staff member's role (Admin, Sales, Accounts, HR, Tea
 
 1. Upload the `admin_app/` folder and `.github/workflows/admin-app-apk.yml` to the **v2** branch on GitHub.
 2. GitHub → **Actions** → **Admin app (Flutter) APK** runs automatically (or press **Run workflow**).
-3. When it is green, open the run → **Artifacts** → download `xeonnet-admin-apk` → unzip → install `app-release.apk` on Android.
+3. When it is green, open **https://github.com/adnan267/xeonnet/releases/tag/admin-app** on your phone, download `XeonNet-Admin.apk` and install it (allow "Install unknown apps" once).
 
 ## Run on your computer (optional)
 
