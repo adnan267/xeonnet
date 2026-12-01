@@ -5,7 +5,7 @@ export type Service = { slug: string; icon: string; title: string; short: string
 export type Tier = { key: string; level: string; name: string; intro: string; services: Service[] };
 export type ServiceDetail = { art?: string; overview: string; benefits: [string, string][]; tech: string[]; faqs: [string, string][] };
 export type Brand = { slug: string; name: string; industry: string; icon: string; status: string; url: string; tagline: string; text: string; features: string[] };
-export type Project = { slug: string; title: string; category: string; sample?: boolean; client: string; year: string | number; url: string; images: string[]; summary: string; challenge: string; solution: string; results?: string[]; tech?: string[]; services?: string[] };
+export type Project = { slug: string; title: string; category: string; sample?: boolean; client: string; year: string | number; url: string; images: string[]; summary: string; challenge: string; solution: string; results?: string[]; tech?: string[]; services?: string[]; features?: string[]; domain?: string; color?: string; kind?: "web" | "app" | "mobile"; headline?: string };
 
 const site = raw as unknown as {
   COMPANY: { name: string; tagline: string; domain: string; founded: number; ceo: string; email: string; phone: string; phone_raw: string; whatsapp: string; address: string; hours: string; social: Record<string, string> };

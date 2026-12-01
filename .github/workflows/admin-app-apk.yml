@@ -1,0 +1,54 @@
+# Builds the Xeon Net Admin Flutter app (admin_app/) into an Android APK.
+# Download it from GitHub → Actions → "Admin app (Flutter) APK" → latest run → Artifacts.
+name: Admin app (Flutter) APK
+
+on:
+  push:
+    branches: [v2, "claude/**"]
+    paths: ["admin_app/**", ".github/workflows/admin-app-apk.yml"]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: admin_app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Create the Android / iOS project files
+        run: flutter create --org site.xeonnet --project-name xeonnet_admin --platforms android,ios .
+
+      - name: App name, internet permission, links
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="xeonnet_admin"/android:label="Xeon Net Admin"/' "$M"
+          grep -q 'android.permission.INTERNET' "$M" || sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' "$M"
+          grep -q '<queries>' "$M" && sed -i 's#<queries>#<queries>\n        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>\n        <intent><action android:name="android.intent.action.DIAL"/><data android:scheme="tel"/></intent>\n        <intent><action android:name="android.intent.action.SENDTO"/><data android:scheme="mailto"/></intent>#' "$M" || true
+          P=ios/Runner/Info.plist
+          /usr/bin/sed -i 's#<string>Xeonnet Admin</string>#<string>Xeon Net Admin</string>#' "$P" || true
+          cat "$M"
+
+      - run: flutter pub get
+      - name: App icon
+        run: dart run flutter_launcher_icons
+      - name: Check the code
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter test
+      - name: Build APK
+        run: flutter build apk --release --dart-define=API_BASE=https://xeonnet.site
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xeonnet-admin-apk
+          path: admin_app/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
