@@ -43,7 +43,7 @@ export default function SiteFooter() {
       </div>
       <div className="wrap bottom">
         <span>© {new Date().getFullYear()} {company.name} · CEO: {company.ceo} · Est. {company.founded}</span>
-        <span>{company.domain}</span>
+        <span><Link href="/privacy">Privacy Policy</Link> · {company.domain}</span>
       </div>
     </footer>
   );
