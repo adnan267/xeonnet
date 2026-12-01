@@ -1,0 +1,104 @@
+/** Xeon Net's own software products, shown on /software. Add a new version here when an installer is published in public/downloads. */
+
+export type Release = {
+  version: string;
+  date: string;            // YYYY-MM-DD
+  file: string;            // path under xeonnet.site
+  sizeMb: number;
+  sha256: string;
+  signed: boolean;
+  notes: string[];
+};
+
+export type Product = {
+  slug: string;
+  name: string;
+  tagline: string;
+  summary: string;
+  platform: string;
+  /** Microsoft Store listing: null until the app is live in the Store */
+  storeUrl: string | null;
+  storeStatus: string;
+  release: Release;
+  features: { title: string; text: string }[];
+  screens: { src: string; alt: string; caption: string }[];
+  steps: { title: string; text: string }[];
+  plans: { name: string; text: string }[];
+  requirements: [string, string][];
+  faqs: [string, string][];
+};
+
+export const software: Product[] = [
+  {
+    slug: "xeonnet-pos",
+    name: "XeonNet POS",
+    tagline: "POS, barcode stickers, stock and accounts for shops",
+    summary:
+      "Fast billing with a barcode scanner, barcode stickers, stock in by scanning, sale returns, user rights and daily reports. Works without internet, on one computer or several counters.",
+    platform: "Windows 10 and 11, 64-bit",
+    storeUrl: null,
+    storeStatus: "Coming soon to the Microsoft Store",
+    release: {
+      version: "1.2.0",
+      date: "2026-12-01",
+      file: "/downloads/xeonnet-pos/1.2.0/XeonNet-POS-Setup-1.2.0.exe",
+      sizeMb: 84,
+      sha256: "840a3044e0aa9f16a557d1f0fd58fdc75966c94e4305c418c216824d4cc99460",
+      signed: false,
+      notes: [
+        "Sale return against a bill or without a bill, with a return right for each user",
+        "Bill number printed as a barcode on the receipt for quick returns",
+        "About & Help and Subscription screens with Xeon Net support",
+        "Returns, refunds and cash in drawer in the daily report",
+      ],
+    },
+    features: [
+      { title: "Fast billing", text: "Scan items or search by name, hold up to 9 bills, discount, cash and bank in one bill, and a receipt on 58 or 80 mm printers. Every action has a shortcut key, such as F10 for cash tender." },
+      { title: "Barcode stickers", text: "Use the factory barcode or let the software make one. Print stickers in any size, with or without the price." },
+      { title: "Stock in by scanning", text: "Stick the labels, scan every piece and the stock is added. New barcodes can become new items on the spot." },
+      { title: "Sale returns", text: "Return against a bill or without one. The bill discount is shared on each piece, stock comes back, and a return receipt is printed." },
+      { title: "User rights", text: "Admin, manager and cashier roles. Removing a scanned item, cancelling a bill or a cashier's return needs a supervisor password." },
+      { title: "Every change recorded", text: "User history shows who did what, at which counter, with date and time. Item history keeps every price and name change." },
+      { title: "Several counters", text: "One Main PC keeps the data and other counters connect over the shop network. Stock stays the same on every counter, even without internet." },
+      { title: "Reports and accounts", text: "Daily sale, cash, bank, discount, profit, returns, user-wise sale and low stock. Double-entry accounts are kept in the background." },
+      { title: "Your data is safe", text: "Data stays on your own computer. A backup is made every day, and you can export a backup to a USB drive." },
+    ],
+    screens: [
+      { src: "/img/software/xeonnet-pos/pos.webp", alt: "XeonNet POS billing screen with three items on a bill", caption: "Point of sale: scan, discount and cash tender" },
+      { src: "/img/software/xeonnet-pos/items.webp", alt: "Items and stickers screen with barcodes, prices and stock", caption: "Items, barcodes and sticker printing" },
+      { src: "/img/software/xeonnet-pos/return.webp", alt: "Sale return screen against a bill", caption: "Sale return against a bill" },
+      { src: "/img/software/xeonnet-pos/report.webp", alt: "Daily report with sale, cash, profit and returns", caption: "Daily report with returns and cash in drawer" },
+      { src: "/img/software/xeonnet-pos/subscription.webp", alt: "Subscription screen with plan and days left", caption: "Subscription, renewal and support" },
+    ],
+    steps: [
+      { title: "Download and install", text: "Run the installer on the shop's main computer. No admin password is needed." },
+      { title: "Enter your license key", text: "Get the key from Xeon Net. The first activation needs an internet connection." },
+      { title: "Set up the Main PC", text: "Choose Main PC and create the admin account. Add other counters with the same key." },
+      { title: "Add items and start selling", text: "Add items or scan them in, print stickers, choose your receipt printer and start billing." },
+    ],
+    plans: [
+      { name: "Free trial", text: "Try every feature before you pay." },
+      { name: "Monthly", text: "Pay every month. Stop when you want." },
+      { name: "Yearly", text: "Pay once a year." },
+      { name: "Lifetime", text: "One payment, no renewal." },
+    ],
+    requirements: [
+      ["Windows", "Windows 10 or 11, 64-bit"],
+      ["Processor", "Dual-core 1.5 GHz or better"],
+      ["Memory", "4 GB RAM (8 GB recommended)"],
+      ["Disk space", "500 MB free"],
+      ["Internet", "Needed for the first activation, then at least once a week"],
+      ["Hardware", "Any USB barcode scanner, 58 or 80 mm thermal receipt printer, label printer for stickers"],
+    ],
+    faqs: [
+      ["Does it work without internet?", "Yes. Billing, stock and reports work offline. The license is checked online from time to time, and the software keeps working for 7 days without internet."],
+      ["How many computers can I use?", "Your plan sets the number of computers. One computer is the Main PC and the others connect to it over the shop's network."],
+      ["Which barcode scanners and printers work?", "Any USB barcode scanner that types like a keyboard, any Windows thermal receipt printer (58 or 80 mm) and label printers for stickers."],
+      ["Where is my data kept?", "On your own Main PC, with a daily backup. The license check only sends the license key, a computer ID, the computer name and the software version to Xeon Net."],
+      ["Can the software show my shop's name and logo?", "Yes. Your shop's name, logo, address and receipt message are set with your license and appear on the screen, receipts and stickers."],
+      ["Windows says \"Windows protected your PC\". What do I do?", "This installer is not code-signed yet, so Windows SmartScreen may show this warning. Click \"More info\" and then \"Run anyway\". You can check the file with its SHA-256 code below."],
+    ],
+  },
+];
+
+export const getSoftware = (slug: string) => software.find((s) => s.slug === slug);
