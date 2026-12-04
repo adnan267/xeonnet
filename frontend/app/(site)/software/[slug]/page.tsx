@@ -46,14 +46,12 @@ export default async function SoftwarePage({ params }: { params: Promise<{ slug:
             <h1 className="h1">{s.name}</h1>
             <p className="lead">{s.tagline}. {s.summary}</p>
             <div className="row">
-              <a className="btn" href={r.file} download><Download /> Download for Windows</a>
+              {s.storeUrl && <a className="btn" href={s.storeUrl} target="_blank" rel="noopener noreferrer"><Store /> Get it from Microsoft Store</a>}
+              <a className={s.storeUrl ? "btn btn-ghost" : "btn"} href={r.file} download><Download /> Direct installer</a>
               <a className="btn btn-ghost" href={wa} target="_blank" rel="noopener noreferrer"><MessageCircle /> Get a license key</a>
             </div>
             <p className="muted small">Version {r.version} · {r.sizeMb} MB · {s.platform} · Free demo available</p>
-            <div className="sw-store">
-              <Store size={18} />
-              {s.storeUrl ? <a className="link" href={s.storeUrl} target="_blank" rel="noopener noreferrer">Get it from the Microsoft Store</a> : <span>{s.storeStatus}</span>}
-            </div>
+            {s.storeUrl && <p className="muted small">The Microsoft Store version updates itself and shows no Windows warning. Use the direct installer only if the Store is not available on your PC.</p>}
           </div>
           <figure className="sw-window">
             <div className="sw-window-bar" aria-hidden="true"><i /><i /><i /><span>{s.name}</span></div>
@@ -112,10 +110,11 @@ export default async function SoftwarePage({ params }: { params: Promise<{ slug:
               <dt>Works on</dt><dd>{s.platform}</dd>
               {r.sha256 && <><dt>SHA-256</dt><dd className="mono">{r.sha256}</dd></>}
             </dl>
-            <div><a className="btn" href={r.file} download><Download /> Download installer</a></div>
+            <div><a className={s.storeUrl ? "btn btn-ghost" : "btn"} href={r.file} download><Download /> Download direct installer</a></div>
             {!r.signed && (
               <p className="sw-note"><ShieldAlert size={18} /> <span>The installer is not code-signed yet, so Windows may show "Windows protected your PC". Click <b>More info</b>, then <b>Run anyway</b>.</span></p>
             )}
+            {s.storeUrl && <div><a className="btn" href={s.storeUrl} target="_blank" rel="noopener noreferrer"><Store /> Get it from Microsoft Store</a></div>}
             <div>
               <b className="small">New in {r.version}</b>
               <ul className="sw-notes">{r.notes.map((n) => <li key={n}>{n}</li>)}</ul>
