@@ -10,3 +10,4 @@ Rule: one folder per version, and never replace a file once it is published
   Built from adnan267/xeonnet-pos (main). Not code-signed yet.
 
 - XeonNet POS 1.4.1: hosted on Google Drive (file too large for the repo flow), linked from lib/software.ts
+  SHA-256 d036112e6d82634c6238c6079b1f0aa22e781dfedeba5215bc7a17f8eb8a59f9

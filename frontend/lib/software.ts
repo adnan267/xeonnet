@@ -43,7 +43,7 @@ export const software: Product[] = [
       date: "2026-12-05",
       file: "https://drive.usercontent.google.com/download?id=1dWZIVVIPyK_xR0krem3Ftptmdg0Uu6Z-&export=download&confirm=t",
       sizeMb: 81,
-      sha256: "",
+      sha256: "d036112e6d82634c6238c6079b1f0aa22e781dfedeba5215bc7a17f8eb8a59f9",
       signed: false,
       notes: [
         "Loose items: sell cigarette sticks from packs or perfume and flavour by the ml, with stock taken from the pack automatically",
@@ -100,7 +100,7 @@ export const software: Product[] = [
       ["Which barcode scanners and printers work?", "Any USB barcode scanner that types like a keyboard, any Windows thermal receipt printer (58 or 80 mm) and label printers for stickers."],
       ["Where is my data kept?", "On your own Main PC, with a daily backup. The license check only sends the license key, a computer ID, the computer name and the software version to Xeon Net."],
       ["Can the software show my shop's name and logo?", "Yes. Your shop's name, logo, address and receipt message are set with your license and appear on the screen, receipts and stickers."],
-      ["Windows says \"Windows protected your PC\". What do I do?", "This installer is not code-signed yet, so Windows SmartScreen may show this warning. Click \"More info\" and then \"Run anyway\". The Microsoft Store version does not show this warning."],
+      ["Windows says \"Windows protected your PC\". What do I do?", "This installer is not code-signed yet, so Windows SmartScreen may show this warning. Click \"More info\" and then \"Run anyway\". The Microsoft Store version does not show this warning. You can check the file with its SHA-256 code below."],
     ],
   },
 ];
