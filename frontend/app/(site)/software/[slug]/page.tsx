@@ -33,7 +33,7 @@ export default async function SoftwarePage({ params }: { params: Promise<{ slug:
   const ld = {
     "@context": "https://schema.org", "@type": "SoftwareApplication", name: s.name, description: s.summary,
     applicationCategory: "BusinessApplication", operatingSystem: s.platform, softwareVersion: r.version,
-    downloadUrl: `${SITE}${r.file}`, fileSize: `${r.sizeMb} MB`, screenshot: s.screens.map((x) => `${SITE}${x.src}`),
+    downloadUrl: r.file.startsWith("http") ? r.file : `${SITE}${r.file}`, fileSize: `${r.sizeMb} MB`, screenshot: s.screens.map((x) => `${SITE}${x.src}`),
     publisher: { "@type": "Organization", name: company.name, url: SITE },
   };
   return (
@@ -49,7 +49,7 @@ export default async function SoftwarePage({ params }: { params: Promise<{ slug:
               <a className="btn" href={r.file} download><Download /> Download for Windows</a>
               <a className="btn btn-ghost" href={wa} target="_blank" rel="noopener noreferrer"><MessageCircle /> Get a license key</a>
             </div>
-            <p className="muted small">Version {r.version} · {r.sizeMb} MB · {s.platform} · Free trial key available</p>
+            <p className="muted small">Version {r.version} · {r.sizeMb} MB · {s.platform} · Free demo available</p>
             <div className="sw-store">
               <Store size={18} />
               {s.storeUrl ? <a className="link" href={s.storeUrl} target="_blank" rel="noopener noreferrer">Get it from the Microsoft Store</a> : <span>{s.storeStatus}</span>}
@@ -108,9 +108,9 @@ export default async function SoftwarePage({ params }: { params: Promise<{ slug:
             <h2 className="h3">Download {s.name} {r.version}</h2>
             <dl className="sw-dl">
               <dt>Released</dt><dd>{date}</dd>
-              <dt>File</dt><dd>{r.file.split("/").pop()} ({r.sizeMb} MB)</dd>
+              <dt>File</dt><dd>XeonNet-POS-Setup-{r.version}.exe ({r.sizeMb} MB)</dd>
               <dt>Works on</dt><dd>{s.platform}</dd>
-              <dt>SHA-256</dt><dd className="mono">{r.sha256}</dd>
+              {r.sha256 && <><dt>SHA-256</dt><dd className="mono">{r.sha256}</dd></>}
             </dl>
             <div><a className="btn" href={r.file} download><Download /> Download installer</a></div>
             {!r.signed && (
@@ -136,7 +136,7 @@ export default async function SoftwarePage({ params }: { params: Promise<{ slug:
         </div>
       </section>
 
-      <CtaBand title={`Try ${s.name} in your shop.`} text="Call or WhatsApp 0300 6666 190 for a free trial key and setup help." />
+      <CtaBand title={`Try ${s.name} in your shop.`} text="Call or WhatsApp 0300 6666 190 for a free demo and setup help." />
     </>
   );
 }
