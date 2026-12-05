@@ -69,6 +69,10 @@ export const software: Product[] = [
     ],
     screens: [
       { src: "/img/software/xeonnet-pos/pos.webp", alt: "XeonNet POS billing screen with three items on a bill", caption: "Point of sale: scan, discount and cash tender" },
+      { src: "/img/software/xeonnet-pos/loose-item.webp", alt: "Item form with a loose cigarette item sold from a pack of 20", caption: "Loose items: sell sticks or ml, stock comes from the pack" },
+      { src: "/img/software/xeonnet-pos/hold-bill.webp", alt: "POS with one held bill and a new bill open", caption: "Hold a bill and serve the next customer" },
+      { src: "/img/software/xeonnet-pos/free-demo.webp", alt: "Activation screen with the Start free demo form", caption: "Start a free demo with your shop name and phone" },
+      { src: "/img/software/xeonnet-pos/demo-banner.webp", alt: "POS screen with a free demo banner showing days left", caption: "Demo banner with days left and a Buy license button" },
       { src: "/img/software/xeonnet-pos/items.webp", alt: "Items and stickers screen with barcodes, prices and stock", caption: "Items, barcodes and sticker printing" },
       { src: "/img/software/xeonnet-pos/return.webp", alt: "Sale return screen against a bill", caption: "Sale return against a bill" },
       { src: "/img/software/xeonnet-pos/report.webp", alt: "Daily report with sale, cash, profit and returns", caption: "Daily report with returns and cash in drawer" },
