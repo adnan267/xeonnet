@@ -331,3 +331,27 @@ describe('staff: certificates, settings, inbox', () => {
     expect((await call(`/api/staff/subscribers/${subs[0].id}`, { method: 'DELETE', ...h })).status).toBe(204)
   })
 })
+
+describe('keep.json import', () => {
+  it('loads the exported data and the site works on it', async () => {
+    const { execFileSync } = await import('node:child_process')
+    const { readFileSync, existsSync } = await import('node:fs')
+    if (!existsSync('test/fixtures/keep.sample.json')) return
+    execFileSync('node', ['scripts/import-keep.mjs', 'test/fixtures/keep.sample.json', '/tmp/keep-test.sql'])
+    raw.exec(readFileSync('/tmp/keep-test.sql', 'utf8'))
+    const pub = await (await call('/api/public/documents/tok2')).json() as any
+    expect(pub.totals).toMatchObject({ total: '5000.00', paid: '2000.00', balance: '3000.00' })
+    expect(pub.terms).toBe('')
+    const v = await call('/api/public/verify/XN-INT-2026-0101')
+    expect(v.status).toBe(200)
+    // next number continues after the imported ones, ids continue too
+    const l = await login()
+    const r = await call('/api/staff/documents', { method: 'POST', cookies: l.header, headers: { 'x-csrftoken': l.map.csrftoken },
+      body: JSON.stringify({ doc_type: 'invoice', client: 7, items: [{ description: 'x', qty: '1', unit_price: '1' }] }) })
+    const d = await r.json() as any
+    expect(d.number).toBe('XN-INV-2026-0337')
+    expect(d.id).toBe(11)
+    expect(raw.prepare("SELECT email, password_hash FROM users WHERE id = 3").get()).toEqual({ email: 'boss@xeonnet.site', password_hash: '' })
+    expect(raw.prepare('SELECT bank_name FROM company_settings').get()).toEqual({ bank_name: 'HBL' })
+  })
+})

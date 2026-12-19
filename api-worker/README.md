@@ -20,3 +20,9 @@ Staff endpoints for clients, documents (invoices and proposals with items and pa
 1. `npx wrangler login`, then `npx wrangler d1 create xeonnet` and paste the `database_id` into `wrangler.toml`.
 2. `npm run db:remote`, then `npx wrangler secret put RESEND_API_KEY`, then `npm run deploy`.
 3. Route `xeonnet.site/api/*` to the Worker once the domain is active on Cloudflare.
+
+## Moving the old data (once)
+1. On your PC: `python manage.py export_keep keep.json` (in `backend/`, with `DATABASE_URL` set).
+2. `node scripts/import-keep.mjs keep.json keep.sql`
+3. `npx wrangler d1 execute xeonnet --remote --file=keep.sql` (empty database, right after the migrations).
+Staff passwords are not exported: each person uses "Forgot password" once.
