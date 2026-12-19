@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "xeonnet-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true }
+  // At cut-over (after xeonnet.site is active on Cloudflare) add:
+  // "routes": [
+  //   { "pattern": "xeonnet.site/*", "zone_name": "xeonnet.site" },
+  //   { "pattern": "www.xeonnet.site/*", "zone_name": "xeonnet.site" }
+  // ]
+  // /api/* goes to the xeonnet-api Worker, whose own route "xeonnet.site/api/*" is more specific, so it wins.
+}
