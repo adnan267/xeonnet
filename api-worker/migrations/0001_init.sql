@@ -173,6 +173,7 @@ CREATE TABLE notification_log (
   channel     TEXT NOT NULL DEFAULT '',
   recipient   TEXT NOT NULL DEFAULT '',
   subject     TEXT NOT NULL DEFAULT '',
+  body        TEXT NOT NULL DEFAULT '',
   status      TEXT NOT NULL DEFAULT '',
   error       TEXT NOT NULL DEFAULT '',
   document_id INTEGER REFERENCES documents(id) ON DELETE SET NULL,

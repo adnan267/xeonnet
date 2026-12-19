@@ -182,3 +182,152 @@ describe('public website', () => {
     expect(svg).toContain('<svg'); expect(svg).toContain('#111111')
   })
 })
+
+describe('staff: clients, documents, payments', () => {
+  async function admin() {
+    const l = await login()
+    const csrf = l.map.csrftoken
+    return {
+      get: (p: string) => call(p, { cookies: l.header }),
+      send: (m: string, p: string, d?: unknown) => call(p, { method: m, body: d === undefined ? undefined : JSON.stringify(d), cookies: l.header, headers: { 'x-csrftoken': csrf } }),
+    }
+  }
+  const json = async (r: Response) => r.json() as Promise<any>
+
+  it('needs a login and the right role', async () => {
+    expect((await call('/api/staff/clients')).status).toBe(403)
+    const l = await login('hr@xeonnet.site', 'another pass 7')
+    expect((await call('/api/staff/clients', { cookies: l.header })).status).toBe(403)
+    expect((await call('/api/staff/certificates', { cookies: l.header })).status).toBe(200)
+  })
+
+  it('creates a client, an invoice with totals and number, and takes a payment', async () => {
+    const a = await admin()
+    const cl = await json(await a.send('POST', '/api/staff/clients', { name: 'Ali Traders', email: 'ali@example.com', country: 'pk' }))
+    expect(cl.country).toBe('PK')
+    expect((await a.send('POST', '/api/staff/clients', { email: 'x@y.com' })).status).toBe(400)
+
+    const res = await a.send('POST', '/api/staff/documents', {
+      doc_type: 'invoice', client: cl.id, title: 'Website', currency: 'PKR', discount_type: 'percent', discount_value: '10',
+      tax_percent: '5', due_date: '2020-01-01', items: [{ description: 'Design', qty: '2', unit_price: '1000.50' }, { description: ' ', qty: '1', unit_price: '5' }],
+    })
+    expect(res.status).toBe(201)
+    const doc = await json(res)
+    expect(doc.number).toBe(`XN-INV-${new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Karachi' }).slice(0, 4)}-0335`)
+    expect(doc.items).toHaveLength(1)
+    // 2 * 1000.50 = 2001.00; 10% off = 1800.90; 5% tax = 90.045 -> 90.05 (half up); total 1890.95
+    expect(doc.totals).toMatchObject({ subtotal: '2001.00', discount: '200.10', tax: '90.05', total: '1890.95', balance: '1890.95' })
+    expect(doc.status).toBe('draft')
+    expect(doc.words).toBe('Rupees One Thousand Eight Hundred Ninety and Ninety Five Paisa Only')
+
+    const sent = await json(await a.send('POST', `/api/staff/documents/${doc.id}/send`, { notify: false }))
+    expect(sent.document.status).toBe('sent')
+    expect(sent.document.display_status).toBe('overdue')
+
+    const pay = await a.send('POST', `/api/staff/documents/${doc.id}/payments`, { amount: '900', method: 'Cash', notify: false })
+    expect(pay.status).toBe(201)
+    const afterPay = (await json(pay)).document
+    expect(afterPay.totals.paid).toBe('900.00')
+    expect(afterPay.totals.balance).toBe('990.95')
+    expect((await a.send('POST', `/api/staff/documents/${doc.id}/payments`, { amount: '0' })).status).toBe(400)
+
+    const full = await json(await a.send('POST', `/api/staff/documents/${doc.id}/payments`, { amount: '990.95', notify: false }))
+    expect(full.document.display_status).toBe('paid')
+    await a.send('DELETE', `/api/staff/payments/${full.document.payments[1].id}`)
+    expect((await json(await a.get(`/api/staff/documents/${doc.id}`))).display_status).toBe('overdue')
+
+    const list = await json(await a.get('/api/staff/documents?status=overdue&q=ali'))
+    expect(list).toHaveLength(1)
+    expect(list[0].client_name).toBe('Ali Traders')
+    expect(await json(await a.get('/api/staff/documents?status=paid'))).toHaveLength(0)
+
+    const dash = await json(await a.get('/api/staff/dashboard'))
+    expect(dash.billing).toMatchObject({ invoiced: '1890.95', received: '900.00', outstanding: '990.95', overdue: 1 })
+
+    // a client with documents cannot be deleted
+    expect((await a.send('DELETE', `/api/staff/clients/${cl.id}`)).status).toBe(400)
+    const dup = await json(await a.send('POST', `/api/staff/documents/${doc.id}/duplicate`))
+    expect(dup.number.endsWith('-0336')).toBe(true)
+  })
+
+  it('converts a proposal and lets the client accept it by the public link', async () => {
+    const a = await admin()
+    const cl = await json(await a.send('POST', '/api/staff/clients', { name: 'Sara' }))
+    const prop = await json(await a.send('POST', '/api/staff/documents', { doc_type: 'proposal', client: cl.id, items: [{ description: 'App', qty: '1', unit_price: '5000' }] }))
+    expect(prop.number).toMatch(/^XN-PRO-\d{4}-0335$/)
+    expect((await call(`/api/public/documents/${prop.token}`)).status).toBe(404) // draft is hidden
+    await a.send('POST', `/api/staff/documents/${prop.id}/send`, { notify: false })
+    const pub = await json(await call(`/api/public/documents/${prop.token}`))
+    expect(pub.token).toBeUndefined()
+    expect(pub.number).toBe(prop.number)
+    const acc = await json(await post(`/api/public/documents/${prop.token}/accept`, {}))
+    expect(acc.status).toBe('accepted')
+    const inv = await json(await a.send('POST', `/api/staff/documents/${prop.id}/convert`))
+    expect(inv.doc_type).toBe('invoice')
+    expect(inv.source).toBe(prop.id)
+    expect((await a.send('POST', `/api/staff/documents/${inv.id}/convert`)).status).toBe(400)
+  })
+
+  it('sends the email, logs it and runs reminders once a day', async () => {
+    const a = await admin()
+    const cl = await json(await a.send('POST', '/api/staff/clients', { name: 'Bilal', email: 'bilal@example.com' }))
+    const inv = await json(await a.send('POST', '/api/staff/documents', { doc_type: 'invoice', client: cl.id, due_date: '2020-01-01', items: [{ description: 'Hosting', qty: '1', unit_price: '100' }] }))
+    const sent = await json(await a.send('POST', `/api/staff/documents/${inv.id}/send`, {}))
+    expect(sent.sent).toEqual([{ channel: 'email', status: 'sent', to: 'bilal@example.com', error: '' }])
+    env.CRON_SECRET = 'secret1'
+    expect((await call('/api/cron/daily')).status).toBe(401)
+    const run = async () => json(await call('/api/cron/daily', { headers: { authorization: 'Bearer secret1' } }))
+    expect((await run()).sent).toEqual({ due_soon: 0, overdue: 1 })
+    expect((await run()).sent).toEqual({ due_soon: 0, overdue: 0 }) // not again on the same day
+    const log = await json(await a.get('/api/staff/notifications'))
+    expect(log.map((l: any) => l.kind)).toEqual(['overdue', 'invoice_sent'])
+    expect(log[0].document).toBe(inv.number)
+  })
+})
+
+describe('staff: certificates, settings, inbox', () => {
+  it('issues certificate codes in order and toggles status', async () => {
+    const l = await login()
+    const h = { cookies: l.header, headers: { 'x-csrftoken': l.map.csrftoken } }
+    const mk = (d: unknown) => call('/api/staff/certificates', { method: 'POST', body: JSON.stringify(d), ...h })
+    const year = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Karachi' }).slice(0, 4)
+    raw.prepare('UPDATE company_settings SET certificate_start_year = ?, certificate_start = 101').run(Number(year))
+    const c1 = await (await mk({ holder_name: 'Hina', start_date: '2026-01-01', end_date: '2026-03-31' })).json() as any
+    expect(c1.code).toBe(`XN-INT-${year}-0101`)
+    expect(c1.duration).toBe('3 months')
+    const c2 = await (await mk({ holder_name: 'Omar', doc_type: 'Experience Letter' })).json() as any
+    expect(c2.code).toBe(`XN-EXP-${year}-0001`)
+    expect((await mk({ holder_name: 'X', start_date: '2026-05-01', end_date: '2026-04-01' })).status).toBe(400)
+    const t = await (await call(`/api/staff/certificates/${c1.id}/toggle`, { method: 'POST', ...h })).json() as any
+    expect(t.status).toBe('revoked')
+    const v = await call(`/api/public/verify/${c1.code}`)
+    expect(v.status).toBe(200)
+    const blank = await (await call('/api/staff/certificates/blank', { cookies: l.header })).json() as any
+    expect(blank.next_code).toBe(`XN-INT-${year}-0102`)
+  })
+
+  it('reads and updates settings, and rejects a bad signature', async () => {
+    const l = await login()
+    const h = { cookies: l.header, headers: { 'x-csrftoken': l.map.csrftoken } }
+    const put = (d: unknown) => call('/api/staff/settings', { method: 'PUT', body: JSON.stringify(d), ...h })
+    expect((await put({ ceo_signature: 'javascript:alert(1)' })).status).toBe(400)
+    const s = await (await put({ bank_name: 'HBL', email_enabled: false, invoice_start: 400 })).json() as any
+    expect(s).toMatchObject({ bank_name: 'HBL', email_enabled: false, invoice_start: 400, providers: { email: 'console' } })
+    expect((await call('/api/staff/settings', { cookies: (await login('hr@xeonnet.site', 'another pass 7')).header })).status).toBe(403)
+  })
+
+  it('manages messages, reviews and subscribers', async () => {
+    const l = await login()
+    const h = { cookies: l.header, headers: { 'x-csrftoken': l.map.csrftoken } }
+    await post('/api/public/contact', { name: 'Zed', email: 'z@example.com', message: 'Hello there, I need a website.' })
+    await post('/api/public/subscribe', { email: 'sub@example.com' })
+    const msgs = await (await call('/api/staff/messages?show=unread', { cookies: l.header })).json() as any[]
+    expect(msgs).toHaveLength(1)
+    await call(`/api/staff/messages/${msgs[0].id}`, { method: 'PATCH', body: JSON.stringify({ is_read: true }), ...h })
+    expect(await (await call('/api/staff/messages?show=unread', { cookies: l.header })).json()).toHaveLength(0)
+    const dash = await (await call('/api/staff/dashboard', { cookies: l.header })).json() as any
+    expect(dash.inbox).toEqual({ unread: 0, pending_reviews: 0, subscribers: 1 })
+    const subs = await (await call('/api/staff/subscribers', { cookies: l.header })).json() as any[]
+    expect((await call(`/api/staff/subscribers/${subs[0].id}`, { method: 'DELETE', ...h })).status).toBe(204)
+  })
+})

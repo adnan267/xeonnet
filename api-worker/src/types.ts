@@ -5,6 +5,7 @@ export interface Env {
   EMAIL_FROM: string
   EMAIL_REPLY_TO: string
   RESEND_API_KEY?: string
+  CRON_SECRET?: string
 }
 
 export interface User {

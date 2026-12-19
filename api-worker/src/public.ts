@@ -2,6 +2,8 @@ import { Hono } from 'hono'
 import { clientIp } from './auth'
 import { qrSvg } from './qr'
 import { allow } from './ratelimit'
+import { docPayload, loadDoc } from './staff'
+import { NON_STAFF_ROLES } from './types'
 import type { AppEnv } from './types'
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
@@ -81,4 +83,23 @@ publicApi.get('/qr/:file', (c) => {
   return new Response(qrSvg(`${c.env.SITE_URL}/verify/${code}`), {
     headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=86400' },
   })
+})
+
+publicApi.get('/documents/:token', async (c) => {
+  const d = await loadDoc(c, 'token', c.req.param('token'))
+  const u = c.get('user')
+  const isStaff = !!u && !NON_STAFF_ROLES.includes(u.role)
+  if (!d || (d.status === 'draft' && !isStaff)) return c.json({ detail: 'Not found' }, 404)
+  return c.json(await docPayload(c, d, 'public'))
+})
+
+publicApi.post('/documents/:token/accept', async (c) => {
+  if (await limited(c)) return tooMany(c)
+  const d = await loadDoc(c, 'token', c.req.param('token'))
+  if (!d || d.doc_type !== 'proposal') return c.json({ detail: 'Not found.' }, 404)
+  if (d.status === 'sent') {
+    const now = new Date().toISOString()
+    await c.env.DB.prepare("UPDATE documents SET status = 'accepted', accepted_at = ?, updated_at = ? WHERE id = ?").bind(now, now, d.id).run()
+  }
+  return c.json(await docPayload(c, (await loadDoc(c, 'id', d.id))!, 'public'))
 })

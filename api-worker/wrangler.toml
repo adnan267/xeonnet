@@ -20,6 +20,6 @@ EMAIL_REPLY_TO = "info@xeonnet.site"
 # Added when xeonnet.site is active on Cloudflare (same-origin /api for the website):
 # routes = [{ pattern = "xeonnet.site/api/*", zone_name = "xeonnet.site" }, { pattern = "www.xeonnet.site/api/*", zone_name = "xeonnet.site" }]
 
-# Daily job (replaces the Vercel cron), added with the notification code:
-# [triggers]
-# crons = ["0 4 * * *"]
+# Daily reminders at 09:00 Pakistan time (replaces the Vercel cron). Secret CRON_SECRET only for manual runs.
+[triggers]
+crons = ["0 4 * * *"]
