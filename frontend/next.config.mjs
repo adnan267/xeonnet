@@ -24,8 +24,11 @@ const nextConfig = {
   },
 };
 
-// Local `next dev`: forward /api to the API Worker running with `wrangler dev` (port 8787).
-if (process.env.NODE_ENV === "development") {
+// Forward /api to a separate API Worker when API_URL is set at build time:
+//  - local `next dev` (defaults to `wrangler dev` on port 8787)
+//  - staging on workers.dev, where the site and the API are two different Workers.
+// At cut-over (same domain, route xeonnet.site/api/*) leave API_URL unset so nothing is rewritten.
+if (process.env.API_URL || process.env.NODE_ENV === "development") {
   nextConfig.rewrites = async () => [{ source: "/api/:path*", destination: `${process.env.API_URL || "http://127.0.0.1:8787"}/api/:path*` }];
 }
 
