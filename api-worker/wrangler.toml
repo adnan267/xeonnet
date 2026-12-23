@@ -6,7 +6,7 @@ compatibility_date = "2025-01-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "xeonnet"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "5bf64915-7a24-4082-b8ca-f23f15d203fd"
 migrations_dir = "migrations"
 
 [vars]
