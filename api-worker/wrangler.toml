@@ -1,0 +1,25 @@
+name = "xeonnet-api"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+# Create once:  npx wrangler d1 create xeonnet   then paste the printed database_id below.
+[[d1_databases]]
+binding = "DB"
+database_name = "xeonnet"
+database_id = "5bf64915-7a24-4082-b8ca-f23f15d203fd"
+migrations_dir = "migrations"
+
+[vars]
+SITE_URL = "https://xeonnet.site"
+EMAIL_PROVIDER = "resend"            # resend | console
+EMAIL_FROM = "Xeon Net <info@xeonnet.site>"
+EMAIL_REPLY_TO = "info@xeonnet.site"
+
+# Secrets (never in this file):  npx wrangler secret put RESEND_API_KEY
+
+# Added when xeonnet.site is active on Cloudflare (same-origin /api for the website):
+# routes = [{ pattern = "xeonnet.site/api/*", zone_name = "xeonnet.site" }, { pattern = "www.xeonnet.site/api/*", zone_name = "xeonnet.site" }]
+
+# Daily reminders at 09:00 Pakistan time (replaces the Vercel cron). Secret CRON_SECRET only for manual runs.
+[triggers]
+crons = ["0 4 * * *"]

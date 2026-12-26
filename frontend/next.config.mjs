@@ -1,17 +1,7 @@
-/** Xeon Net website. API_URL = address of the Django backend (e.g. https://api.xeonnet.site). */
-const API_URL = (process.env.API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+/** Xeon Net website. /api/* is served by the Cloudflare API Worker on the same domain (route xeonnet.site/api/*). */
 
 const nextConfig = {
   poweredByHeader: false,
-  async rewrites() {
-    // Browser talks to /api on the same domain; Next.js forwards it to Django.
-    // Same domain = login cookies just work.
-    return [
-      { source: "/api/:path*", destination: `${API_URL}/api/:path*` },
-      { source: "/django-admin/:path*", destination: `${API_URL}/django-admin/:path*` },
-      { source: "/django-static/:path*", destination: `${API_URL}/django-static/:path*` },
-    ];
-  },
   async redirects() {
     return [
       { source: "/admin", destination: "/staff", permanent: false },
@@ -33,4 +23,13 @@ const nextConfig = {
     }];
   },
 };
+
+// Forward /api to a separate API Worker when API_URL is set at build time:
+//  - local `next dev` (defaults to `wrangler dev` on port 8787)
+//  - staging on workers.dev, where the site and the API are two different Workers.
+// At cut-over (same domain, route xeonnet.site/api/*) leave API_URL unset so nothing is rewritten.
+if (process.env.API_URL || process.env.NODE_ENV === "development") {
+  nextConfig.rewrites = async () => [{ source: "/api/:path*", destination: `${process.env.API_URL || "http://127.0.0.1:8787"}/api/:path*` }];
+}
+
 export default nextConfig;
